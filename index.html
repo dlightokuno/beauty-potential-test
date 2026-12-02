@@ -187,6 +187,24 @@
     <p class="diff" id="ageDiff"></p>
     <p class="verdict" id="verdict"></p>
 
+    <div class="ptype">
+      <p class="ptype-label">あなたの姿勢タイプ</p>
+      <div class="ptype-head">
+        <div class="ptype-fig" id="ptypeFig"></div>
+        <div>
+          <h3 class="ptype-name" id="ptypeName"></h3>
+          <p class="ptype-catch" id="ptypeCatch"></p>
+        </div>
+      </div>
+      <dl class="ptype-list">
+        <div><dt>見た目</dt><dd id="ptypeLook"></dd></div>
+        <div><dt>感じやすいこと</dt><dd id="ptypeTrouble"></dd></div>
+        <div><dt>よくある癖</dt><dd id="ptypeHabit"></dd></div>
+        <div><dt>整えるコツ</dt><dd id="ptypePoint"></dd></div>
+      </dl>
+      <p class="ptype-note" id="ptypeNote" hidden></p>
+    </div>
+
     <div class="photos">
       <figure><img id="frontImg" alt="正面写真の測定結果"><figcaption>正面</figcaption></figure>
       <figure><img id="sideImg" alt="横写真の測定結果"><figcaption>横</figcaption></figure>
@@ -202,12 +220,12 @@
     <ol class="items" id="items"></ol>
 
     <div class="cta">
-      <p class="cta-lead">写真でわかるのは「どこが崩れているか」までです。<span data-gym></span>の体験トレーニングでは、トレーナーが実際に体を見て、崩れの原因と戻し方をお伝えします。</p>
+      <p class="cta-lead">写真でわかるのは「どこがずれているか」までです。<br>なぜずれたのか、どう直せばいいのかは、人によってちがいます。<br><span data-gym></span>の体験トレーニングでは、トレーナーがあなたの体を直接見て、あなたに合った直し方をお伝えします。</p>
       <a class="btn" id="bookingBtn" href="#" target="_blank" rel="noopener"></a>
       <a class="link" id="lineBtn" href="#">LINEに戻る</a>
     </div>
 
-    <p class="note">※この結果は写真から推定した目安で、医学的な診断ではありません。撮影の角度や服装によって数値は変わります。痛みやしびれがある場合は医療機関にご相談ください。</p>
+    <p class="note">※この結果は、写真から出した「だいたいの目安」です。病院の診断ではありません。<br>※撮る角度や服によって、数字は少し変わります。<br>※痛みやしびれがある方は、まず病院で相談してください。</p>
     <button class="link retry" data-action="restart">はじめからやり直す</button>
   </section>
 

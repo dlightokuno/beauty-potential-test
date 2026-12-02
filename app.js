@@ -1,5 +1,6 @@
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { CONFIG } from "./config.js";
+import { classify, typeFigure } from "./types.js";
 import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll } from "./posture.js";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
@@ -390,6 +391,17 @@ function renderResult(r) {
     diffEl.innerHTML = `実年齢 ${state.age}歳と <b>同じ</b>`;
   }
   $("#verdict").textContent = verdict(diff);
+
+  const t = classify(r.items);
+  $("#ptypeFig").innerHTML = typeFigure(t.id);
+  $("#ptypeName").textContent = t.name;
+  $("#ptypeCatch").textContent = t.catch;
+  $("#ptypeLook").textContent = t.look;
+  $("#ptypeTrouble").textContent = t.trouble;
+  $("#ptypeHabit").textContent = t.habit;
+  $("#ptypePoint").textContent = t.point;
+  $("#ptypeNote").textContent = t.note;
+  $("#ptypeNote").hidden = !t.note;
 
   for (const k of ["front", "side", "back"]) {
     $(`#${k}Img`).src = $(`.capture[data-kind=${k}] .preview canvas`).toDataURL("image/jpeg", 0.85);

@@ -142,14 +142,14 @@ export function analyzeSide(lm, heightCm) {
 
   const items = [
     {
-      key: "head", view: "side", title: "頭の前への突き出し",
+      key: "head", view: "side", signed: head, title: "頭の前への突き出し",
       value: Math.max(0, head), ok: 2.5, bad: 8, max: 8,
       text: head < 2.5 ? "頭は肩の真上に乗っています。" : `耳が肩より約${r1(head)}cm前に出ています（ストレートネック傾向）。`,
       headline: `頭が肩より <b>${r1(head)}</b>cm 前に出ています`,
       advice: "スマホやパソコンを見るときの姿勢がそのまま定着した状態です。頭は約5kgあり、前に出るほど首と肩にかかる負担が増えます。横顔のあごのラインがぼやけて見える原因にもなります。",
     },
     {
-      key: "trunk", view: "side", title: Math.abs(trunk) < 2.5 ? "猫背・巻き肩" : trunk > 0 ? "猫背・巻き肩" : "上半身の後ろ反り",
+      key: "trunk", view: "side", signed: trunk, title: Math.abs(trunk) < 2.5 ? "猫背・巻き肩" : trunk > 0 ? "猫背・巻き肩" : "上半身の後ろ反り",
       value: Math.abs(trunk), ok: 2.5, bad: 8, max: 6,
       text: Math.abs(trunk) < 2.5 ? "肩は骨盤の真上にあります。" : trunk > 0 ? `肩が骨盤より約${r1(trunk)}cm前に出ています（猫背・巻き肩傾向）。` : `肩が骨盤より約${r1(-trunk)}cm後ろにあり、上半身が後ろに倒れています。`,
       headline: trunk > 0 ? `肩が骨盤より <b>${r1(trunk)}</b>cm 前に出ています` : `上半身が <b>${r1(-trunk)}</b>cm 後ろに倒れています`,
@@ -158,7 +158,7 @@ export function analyzeSide(lm, heightCm) {
         : "骨盤を前に突き出して、上半身を後ろに預けて立つ癖がある状態です。一見よい姿勢に見えて、腰や背中に負担が集中します。",
     },
     {
-      key: "pelvis", view: "side", title: Math.abs(pelvis) < 2.5 ? "骨盤の前後の位置" : pelvis > 0 ? "骨盤の前への突き出し" : "お尻の後ろへの引け（反り腰傾向）",
+      key: "pelvis", view: "side", signed: pelvis, title: Math.abs(pelvis) < 2.5 ? "骨盤の前後の位置" : pelvis > 0 ? "骨盤の前への突き出し" : "お尻の後ろへの引け（反り腰傾向）",
       value: Math.abs(pelvis), ok: 2.5, bad: 8, max: 5,
       text: Math.abs(pelvis) < 2.5 ? "骨盤は重心線の上にあります。" : pelvis > 0 ? `骨盤が重心線より約${r1(pelvis)}cm前に出ています。` : `お尻が重心線より約${r1(-pelvis)}cm後ろに引けています（反り腰傾向）。`,
       headline: pelvis > 0 ? `骨盤が <b>${r1(pelvis)}</b>cm 前に出ています` : `お尻が <b>${r1(-pelvis)}</b>cm 後ろに引けています`,
@@ -167,7 +167,7 @@ export function analyzeSide(lm, heightCm) {
         : "腰を反らせてバランスを取っている状態です。腰に負担がかかりやすく、お腹が前に出て見えることもあります。",
     },
     {
-      key: "knee", view: "side", title: Math.abs(kneeDev) < 1.5 ? "膝の伸び具合" : kneeDev > 0 ? "膝の曲がり" : "膝の反りすぎ",
+      key: "knee", view: "side", signed: kneeDev, title: Math.abs(kneeDev) < 1.5 ? "膝の伸び具合" : kneeDev > 0 ? "膝の曲がり" : "膝の反りすぎ",
       value: Math.abs(kneeDev), ok: 1.5, bad: 4.5, max: 3,
       text: Math.abs(kneeDev) < 1.5 ? "膝はまっすぐ伸びています。" : kneeDev > 0 ? `膝が約${r1(kneeDev)}cm前に出て、曲がり気味です。` : `膝が約${r1(-kneeDev)}cm後ろに入り、反り気味です。`,
       headline: kneeDev > 0 ? `膝が <b>${r1(kneeDev)}</b>cm 前に曲がっています` : `膝が <b>${r1(-kneeDev)}</b>cm 後ろに反っています`,

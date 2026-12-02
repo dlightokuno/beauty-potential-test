@@ -236,7 +236,7 @@ strong { font-weight: 700; }
 .bar i.lv2 { background: var(--warn); }
 
 .cta { margin-top: 48px; padding: 28px 0 8px; border-top: 1px solid var(--ink); }
-.cta-lead { font-size: 14px; line-height: 2; margin-bottom: 22px; }
+.cta-lead { font-size: 14px; line-height: 2; margin-bottom: 22px; word-break: auto-phrase; text-wrap: pretty; }
 .note { margin-top: 36px; font-size: 11px; line-height: 1.9; color: var(--sub); }
 .retry { margin-top: 16px; font-size: 12px; color: var(--sub); }
 
@@ -317,3 +317,24 @@ body.cam-open { overflow: hidden; }
 .camera.is-counting .cam-shutter, .camera.is-counting .cam-timer { visibility: hidden; }
 .camera.is-counting .cam-msg { font-size: 15px; }
 .camera.is-flash::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: .8; pointer-events: none; }
+
+/* ---------- posture type ---------- */
+.ptype { margin-top: 36px; padding: 24px 0 8px; border-top: 1px solid var(--ink); }
+.ptype-label { font-size: 12px; letter-spacing: .2em; color: var(--sub); }
+.ptype-head { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: center; margin: 10px 0 18px; }
+.ptype-fig { background: var(--paper); border: 1px solid var(--line); padding: 6px 4px; }
+.type-fig { width: 100%; height: auto; display: block; }
+.ptype-name {
+  font-family: "Zen Old Mincho", serif; font-weight: 600;
+  font-size: 24px; letter-spacing: .1em; line-height: 1.5;
+  font-feature-settings: "palt"; word-break: auto-phrase;
+}
+.ptype-catch { font-size: 14px; line-height: 1.85; margin-top: 6px; }
+.ptype-list { border-top: 1px solid var(--line); }
+.ptype-list div {
+  display: grid; grid-template-columns: 7.2em 1fr; gap: 10px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+  font-size: 14px; line-height: 1.85;
+}
+.ptype-list dt { color: var(--accent); font-weight: 500; font-size: 13px; letter-spacing: .06em; }
+.ptype-note { margin-top: 12px; font-size: 13px; color: var(--mild); }
