@@ -78,6 +78,7 @@
     <ul class="rule-list">
       <li><span class="k">置き方</span><span>スマホを棚やイスに立てかけて、おへそ〜腰くらいの高さに。上や下から撮ると姿勢がゆがんで写ります。</span></li>
       <li><span class="k">距離</span><span>2.5〜3mほど離れて、頭からつま先まで全身を入れる。</span></li>
+      <li><span class="k">水平</span><span>カメラ画面のまん中に水平線が出ます。左右の短い線と重なって<b>緑色</b>になったら、スマホがまっすぐ立っている合図です。緑になるまで撮影ボタンは押せません。</span></li>
       <li><span class="k">背景</span><span>なるべく無地の壁の前で。</span></li>
       <li><span class="k">タイマー</span><span>カメラ画面で5秒か10秒を選び、「撮影」を押すとその秒数のあとに自動で撮れます。カウントは音でもお知らせします（マナーモードだと鳴らないことがあります）。</span></li>
     </ul>
@@ -240,6 +241,8 @@
   <div class="cam-stage">
     <video id="camVideo" playsinline muted autoplay></video>
     <div class="cam-guide" id="camGuide" aria-hidden="true"><i class="g-top"></i><i class="g-bottom"></i><i class="g-center"></i></div>
+    <div class="level" id="level" aria-hidden="true"><i class="ref l"></i><i class="hz" id="levelLine"></i><i class="ref r"></i></div>
+    <p class="level-badge" id="levelBadge" aria-live="polite"></p>
     <div class="cam-count" id="camCount" aria-live="assertive"></div>
   </div>
   <div class="cam-bottom">
@@ -249,7 +252,7 @@
       <button type="button" data-sec="5">5秒</button>
       <button type="button" data-sec="10">10秒</button>
     </div>
-    <button id="camShutter" class="cam-shutter">撮影（<span id="camSec">5</span>秒後）</button>
+    <button id="camShutter" class="cam-shutter"><span class="sh-ok">撮影（<span id="camSec">5</span>秒後）</span><span class="sh-ng">水平を合わせてください</span></button>
   </div>
 </div>
 

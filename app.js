@@ -133,7 +133,95 @@ function setSeconds(sec) {
 $$(".cam-timer button").forEach((b) => b.addEventListener("click", () => setSeconds(Number(b.dataset.sec))));
 setSeconds(cam.seconds);
 
+// ---------- 水平器（スマホの傾きセンサー） ----------
+// スマホが床に対してまっすぐ立っているか。左右の傾き(roll)と前後の傾き(pitch)を見る
+const LEVEL_ROLL_MAX = 1.5; // 左右の傾きの許容（度）
+const LEVEL_PITCH_MAX = 5; // 前後の傾きの許容（度）
+const level = { sensor: null, roll: 0, pitch: 0, ok: false, timer: 0 };
+const levelEl = $("#level");
+const levelLine = $("#levelLine");
+const levelBadge = $("#levelBadge");
+
+function onOrientation(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = (e.beta * Math.PI) / 180, g = (e.gamma * Math.PI) / 180;
+  // 画面から見た「真上」の向き（端末の座標で）
+  const ux = -Math.sin(g) * Math.cos(b);
+  const uy = Math.sin(b);
+  const uz = Math.cos(g) * Math.cos(b);
+  const roll = (Math.atan2(ux, uy) * 180) / Math.PI;
+  const pitch = (Math.atan2(uz, Math.hypot(ux, uy)) * 180) / Math.PI;
+  // 手ぶれで数字が暴れないよう、少しだけならす
+  level.roll = level.sensor ? level.roll * 0.6 + roll * 0.4 : roll;
+  level.pitch = level.sensor ? level.pitch * 0.6 + pitch * 0.4 : pitch;
+  level.sensor = true;
+  updateLevel();
+}
+
+// iPhone はセンサーの使用許可が必要。ボタンを押した直後に呼ぶこと
+function startLevel() {
+  level.sensor = null;
+  updateLevel();
+  const listen = () => {
+    window.addEventListener("deviceorientation", onOrientation);
+    clearTimeout(level.timer);
+    level.timer = setTimeout(() => { if (level.sensor === null) { level.sensor = false; updateLevel(); } }, 1500);
+  };
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") {
+    D.requestPermission()
+      .then((r) => (r === "granted" ? listen() : ((level.sensor = false), updateLevel())))
+      .catch(() => { level.sensor = false; updateLevel(); });
+  } else if (D) {
+    listen();
+  } else {
+    level.sensor = false;
+    updateLevel();
+  }
+}
+
+function stopLevel() {
+  window.removeEventListener("deviceorientation", onOrientation);
+  clearTimeout(level.timer);
+}
+
+function updateLevel() {
+  const landscape = window.innerWidth > window.innerHeight;
+  const r = Math.abs(level.roll), pt = Math.abs(level.pitch);
+  let msg;
+  if (landscape) {
+    level.ok = false;
+    msg = "スマホを縦向きにしてください";
+  } else if (level.sensor === false) {
+    level.ok = true; // センサーが使えない端末では止めない
+    msg = "この端末では傾きを測れません。目で見てまっすぐ立ててください";
+  } else if (level.sensor === null) {
+    level.ok = false;
+    msg = "傾きを確認しています…";
+  } else if (r > LEVEL_ROLL_MAX) {
+    level.ok = false;
+    msg = `左右に ${r.toFixed(1)}° 傾いています`;
+  } else if (pt > LEVEL_PITCH_MAX) {
+    level.ok = false;
+    msg = `前後に ${pt.toFixed(0)}° 傾いています。まっすぐ立ててください`;
+  } else {
+    level.ok = true;
+    msg = "水平OK";
+  }
+  levelLine.style.transform = `rotate(${level.sensor ? level.roll : 0}deg)`;
+  levelEl.hidden = level.sensor === false;
+  levelEl.classList.toggle("is-ok", level.ok);
+  levelBadge.textContent = msg;
+  levelBadge.classList.toggle("is-ok", level.ok && level.sensor === true);
+  if (!camEl.classList.contains("is-counting")) {
+    shutter.disabled = !level.ok;
+    shutter.classList.toggle("is-ng", !level.ok);
+  }
+}
+window.addEventListener("resize", updateLevel);
+
 async function openCamera(box) {
+  startLevel(); // 先に呼ぶ（iPhoneの許可ダイアログはタップ直後でないと出ない）
   if (!navigator.mediaDevices?.getUserMedia) {
     setStatus(box, "このブラウザではカメラを起動できません。「写真を選ぶ」から撮影してください。", "is-error");
     return;
@@ -186,20 +274,21 @@ function stopStream() {
 function closeCamera() {
   cam.run++; // 進行中のカウントダウンを止める
   stopStream();
+  stopLevel();
   video.srcObject = null;
   camEl.hidden = true;
   document.body.classList.remove("cam-open");
   countEl.textContent = "";
 }
 
-function resetShutter() {
-  shutter.disabled = false;
+function resetShutter(msg = "頭からつま先まで、上下の点線の間に入るように置いてください") {
   camEl.classList.remove("is-counting");
-  camMsg.textContent = "頭からつま先まで、2本の線の間に入るように置いてください";
+  camMsg.textContent = msg;
+  updateLevel();
 }
 
 async function shoot() {
-  if (!cam.stream) return;
+  if (!cam.stream || !level.ok) return;
   const run = ++cam.run;
   shutter.disabled = true;
   camEl.classList.add("is-counting");
@@ -214,6 +303,13 @@ async function shoot() {
   }
   if (run !== cam.run) return ac?.close();
   countEl.textContent = "";
+  // 撮る瞬間にもう一度、水平かどうかを確かめる
+  if (!level.ok) {
+    beep(ac, 330, 0.5);
+    setTimeout(() => ac?.close(), 700);
+    resetShutter("撮る瞬間にスマホが傾いていました。水平を合わせて、もう一度押してください");
+    return;
+  }
   beep(ac, 1320, 0.3);
   camEl.classList.add("is-flash");
   setTimeout(() => camEl.classList.remove("is-flash"), 250);

@@ -338,3 +338,26 @@ body.cam-open { overflow: hidden; }
 }
 .ptype-list dt { color: var(--accent); font-weight: 500; font-size: 13px; letter-spacing: .06em; }
 .ptype-note { margin-top: 12px; font-size: 13px; color: var(--mild); }
+
+/* ---------- level (水平器) ---------- */
+.level { position: absolute; left: 0; right: 0; top: 50%; height: 0; pointer-events: none; }
+.level[hidden] { display: none; }
+.level i { position: absolute; top: -1.5px; border-top: 3px solid #E9B44C; }
+.level .ref { width: 12%; border-top-color: rgba(244,241,236,.95); }
+.level .ref.l { left: 3%; }
+.level .ref.r { right: 3%; }
+.level .hz { left: 18%; right: 18%; transform-origin: 50% 50%; transition: transform .08s linear; }
+.level.is-ok i { border-top-color: #7FD27A; }
+.level-badge {
+  position: absolute; top: calc(50% - 48px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 5px 14px; border-radius: 2px;
+  background: rgba(20,19,18,.72); color: #F4C76A;
+  font-size: 13px; letter-spacing: .06em;
+}
+.level-badge:empty { display: none; }
+.level-badge.is-ok { color: #8EE08A; }
+.cam-shutter .sh-ng { display: none; }
+.cam-shutter.is-ng { background: transparent; color: #F4F1EC; border-color: rgba(244,241,236,.5); }
+.cam-shutter.is-ng .sh-ok { display: none; }
+.cam-shutter.is-ng .sh-ng { display: inline; }
+.cam-shutter:disabled { cursor: default; }
