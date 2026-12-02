@@ -349,11 +349,15 @@ body.cam-open { overflow: hidden; }
 .level .hz { left: 18%; right: 18%; transform-origin: 50% 50%; transition: transform .08s linear; }
 .level.is-ok i { border-top-color: #7FD27A; }
 .level-badge {
-  position: absolute; top: calc(50% - 48px); left: 50%; transform: translateX(-50%);
-  white-space: nowrap; padding: 5px 14px; border-radius: 2px;
-  background: rgba(20,19,18,.72); color: #F4C76A;
-  font-size: 13px; letter-spacing: .06em;
+  position: absolute; bottom: calc(50% + 14px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 92%; padding: 6px 14px; border-radius: 2px;
+  background: rgba(20,19,18,.75); color: #F4C76A;
+  font-size: 13px; line-height: 1.6; letter-spacing: .04em; text-align: center;
 }
+.level-nums { display: flex; justify-content: center; gap: 14px; margin-top: 2px; font-size: 12px; }
+.level-nums b { font-weight: 400; }
+.level-nums .ok { color: #8EE08A; }
+.level-nums .ng { color: #F4C76A; font-weight: 700; }
 .level-badge:empty { display: none; }
 .level-badge.is-ok { color: #8EE08A; }
 .cam-shutter .sh-ng { display: none; }

@@ -136,7 +136,9 @@ setSeconds(cam.seconds);
 // ---------- 水平器（スマホの傾きセンサー） ----------
 // スマホが床に対してまっすぐ立っているか。左右の傾き(roll)と前後の傾き(pitch)を見る
 const LEVEL_ROLL_MAX = 1.5; // 左右の傾きの許容（度）
-const LEVEL_PITCH_MAX = 5; // 前後の傾きの許容（度）
+// 前後の傾きの許容（度）。立てかけると10°前後は倒れるので、左右よりゆるめにする
+// （前後の傾きは左右ほど測定結果に響かない）
+const LEVEL_PITCH_MAX = 10;
 const level = { sensor: null, roll: 0, pitch: 0, ok: false, timer: 0 };
 const levelEl = $("#level");
 const levelLine = $("#levelLine");
@@ -200,10 +202,13 @@ function updateLevel() {
     msg = "傾きを確認しています…";
   } else if (r > LEVEL_ROLL_MAX) {
     level.ok = false;
-    msg = `左右に ${r.toFixed(1)}° 傾いています`;
+    msg = "左右に傾いています。線が重なるように回してください";
   } else if (pt > LEVEL_PITCH_MAX) {
     level.ok = false;
-    msg = `前後に ${pt.toFixed(0)}° 傾いています。まっすぐ立ててください`;
+    // pitch > 0：画面が空のほうを向いている（後ろに倒れている）
+    msg = level.pitch > 0
+      ? "画面が上を向いています。もう少しまっすぐ立ててください"
+      : "画面が下を向いています。もう少しまっすぐ立ててください";
   } else {
     level.ok = true;
     msg = "水平OK";
@@ -212,6 +217,19 @@ function updateLevel() {
   levelEl.hidden = level.sensor === false;
   levelEl.classList.toggle("is-ok", level.ok);
   levelBadge.textContent = msg;
+  // 左右・前後それぞれの角度も出す（どちらがずれているか分かるように）
+  if (level.sensor === true && !landscape) {
+    const sub = document.createElement("span");
+    sub.className = "level-nums";
+    const part = (label, v, max) => {
+      const s = document.createElement("b");
+      s.textContent = `${label} ${v.toFixed(1)}°`;
+      s.className = v <= max ? "ok" : "ng";
+      return s;
+    };
+    sub.append(part("左右", r, LEVEL_ROLL_MAX), part("前後", pt, LEVEL_PITCH_MAX));
+    levelBadge.append(sub);
+  }
   levelBadge.classList.toggle("is-ok", level.ok && level.sensor === true);
   if (!camEl.classList.contains("is-counting")) {
     shutter.disabled = !level.ok;
