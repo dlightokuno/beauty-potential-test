@@ -112,7 +112,7 @@ export function analyzeFront(lm, heightCm, back = null) {
 }
 
 // ---------- 横 ----------
-function pickSide(lm) {
+export function pickSide(lm) {
   const L = { ear: I.lEar, sh: I.lSh, hip: I.lHip, knee: I.lKnee, ank: I.lAnk, heel: I.lHeel, foot: I.lFoot };
   const R = { ear: I.rEar, sh: I.rSh, hip: I.rHip, knee: I.rKnee, ank: I.rAnk, heel: I.rHeel, foot: I.rFoot };
   const vis = (s) => Object.values(s).reduce((a, i) => a + lm[i].v, 0);

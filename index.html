@@ -26,7 +26,7 @@
     <dl class="facts">
       <div><dt>所要時間</dt><dd>約3分</dd></div>
       <div><dt>必要なもの</dt><dd>スマホ1台（立てかけて、タイマーでひとりでも撮れます）</dd></div>
-      <div><dt>写真の扱い</dt><dd>お使いのスマホの中だけで処理します。外部への送信・保存は一切しません。</dd></div>
+      <div><dt>写真の扱い</dt><dd>お使いのスマホの中だけで処理します。外部への送信は一切しません。結果はご自身のスマホに画像で保存できます。</dd></div>
     </dl>
     <button class="btn" data-go="profile">はじめる</button>
     <p class="fine">提供：<span data-gym></span></p>
@@ -37,7 +37,7 @@
     <p class="step">01 <span>/ 05</span></p>
     <h2>あなたについて</h2>
     <p class="sub">実年齢と比べて、姿勢が何歳ぶん老けて見えるかを出します。身長は「何cm出ているか」の計算に使います。</p>
-    <form id="profileForm" class="form" novalidate>
+    <form id="profileForm" class="form" novalidate onsubmit="return false">
       <label class="field">
         <span class="label">年齢</span>
         <span class="input-unit"><input type="number" name="age" inputmode="numeric" min="10" max="99" placeholder="40" required><span>歳</span></span>
@@ -114,6 +114,7 @@
     <div class="capture" data-kind="front" data-title="正面">
       <div class="preview" hidden><canvas></canvas></div>
       <p class="status" aria-live="polite"></p>
+      <button class="link edit-toggle" type="button" hidden>点がずれていたら、指で動かして直す</button>
       <button class="btn btn-next" data-go="side" hidden>この写真で次へ</button>
       <button class="btn btn-cam" data-action="camera"><span class="retake-label" data-retake="カメラで撮り直す">カメラで撮る（タイマー付き）</span></button>
       <label class="link pick"><input type="file" accept="image/*" hidden><span class="retake-label" data-retake="別の写真を選ぶ">撮った写真から選ぶ</span></label>
@@ -140,6 +141,7 @@
     <div class="capture" data-kind="side" data-title="横">
       <div class="preview" hidden><canvas></canvas></div>
       <p class="status" aria-live="polite"></p>
+      <button class="link edit-toggle" type="button" hidden>点がずれていたら、指で動かして直す</button>
       <button class="btn btn-next" data-go="back" hidden>この写真で次へ</button>
       <button class="btn btn-cam" data-action="camera"><span class="retake-label" data-retake="カメラで撮り直す">カメラで撮る（タイマー付き）</span></button>
       <label class="link pick"><input type="file" accept="image/*" hidden><span class="retake-label" data-retake="別の写真を選ぶ">撮った写真から選ぶ</span></label>
@@ -166,6 +168,7 @@
     <div class="capture" data-kind="back" data-title="後ろ">
       <div class="preview" hidden><canvas></canvas></div>
       <p class="status" aria-live="polite"></p>
+      <button class="link edit-toggle" type="button" hidden>点がずれていたら、指で動かして直す</button>
       <button class="btn btn-next" data-action="analyze" hidden>姿勢年齢を出す</button>
       <button class="btn btn-cam" data-action="camera"><span class="retake-label" data-retake="カメラで撮り直す">カメラで撮る（タイマー付き）</span></button>
       <label class="link pick"><input type="file" accept="image/*" hidden><span class="retake-label" data-retake="別の写真を選ぶ">撮った写真から選ぶ</span></label>
@@ -220,6 +223,11 @@
     <h3 class="h3">測定結果の一覧</h3>
     <ol class="items" id="items"></ol>
 
+    <div class="save">
+      <button class="btn btn-outline" data-action="save">結果を画像で保存する</button>
+      <p class="save-note">写真3枚と結果を、1枚の画像にまとめてスマホに保存できます。体験トレーニングのときに見せていただくと、より詳しくお話しできます。</p>
+    </div>
+
     <div class="cta">
       <p class="cta-lead">写真でわかるのは「どこがずれているか」までです。<br>なぜずれたのか、どう直せばいいのかは、人によってちがいます。<br><span data-gym></span>の体験トレーニングでは、トレーナーがあなたの体を直接見て、あなたに合った直し方をお伝えします。</p>
       <a class="btn" id="bookingBtn" href="#" target="_blank" rel="noopener"></a>
@@ -231,6 +239,29 @@
   </section>
 
 </main>
+<canvas class="loupe" id="loupe" width="264" height="264" hidden aria-hidden="true"></canvas>
+
+<!-- 保存 -->
+<div class="sheet" id="saveSheet" hidden>
+  <div class="sheet-head">
+    <p class="sheet-title">結果を保存</p>
+    <button class="sheet-close" data-action="close-save">閉じる</button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-status" id="saveStatus">画像を作っています…</p>
+    <div id="saveReady" hidden>
+      <button class="btn" id="shareBtn" hidden>写真アプリに保存する</button>
+      <p class="sheet-hint">画像を<b>長押し</b>して「写真に追加」「画像を保存」を選んでも保存できます。</p>
+      <img class="card-img" id="cardImg" alt="姿勢年齢チェックの結果">
+      <p class="sheet-sub">撮った写真（線なし）</p>
+      <div class="raw-photos">
+        <figure><img id="rawFront" alt="正面の写真"><figcaption>正面</figcaption></figure>
+        <figure><img id="rawSide" alt="横の写真"><figcaption>横</figcaption></figure>
+        <figure><img id="rawBack" alt="後ろの写真"><figcaption>後ろ</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- カメラ（タイマー撮影） -->
 <div class="camera" id="camera" hidden>
   <div class="cam-top">

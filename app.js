@@ -1,10 +1,10 @@
-import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { CONFIG } from "./config.js";
 import { classify, typeFigure } from "./types.js";
-import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll } from "./posture.js";
+import { buildCard, toBlob } from "./save.js";
+import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll, pickSide } from "./posture.js";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
-const MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task";
 const DEFAULT_HEIGHT = { female: 158, male: 171, none: 164 };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -32,6 +32,8 @@ document.addEventListener("click", (e) => {
   if (a === "analyze") runAnalysis();
   if (a === "restart") location.reload();
   if (a === "camera") openCamera(act.closest(".capture"));
+  if (a === "save") openSave();
+  if (a === "close-save") closeSave();
 });
 
 // ---------- プロフィール ----------
@@ -60,6 +62,8 @@ let modelPromise = null;
 function loadModel() {
   if (!modelPromise) {
     modelPromise = (async () => {
+      // AIの部品は後から読み込む（画面の操作を先に使えるようにするため）
+      const { PoseLandmarker, FilesetResolver } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
       const vision = await FilesetResolver.forVisionTasks(WASM);
       const opts = (delegate) => ({
         baseOptions: { modelAssetPath: MODEL, delegate },
@@ -87,7 +91,8 @@ $$(".capture").forEach((box) => {
     if (!file) return;
     setStatus(box, "写真を読み込んでいます…");
     try {
-      await processCanvas(box, await fileToCanvas(file, 1280));
+      const hi = await fileToCanvas(file, 2400);
+      await processCanvas(box, downscale(hi, 1280), hi);
     } catch (err) {
       console.error(err);
       setStatus(box, "写真を読み込めませんでした。別の写真でお試しください。", "is-error");
@@ -342,7 +347,7 @@ async function shoot() {
   await wait(250);
   closeCamera();
   setStatus(box, "撮影しました。体の位置を確認しています…");
-  await processCanvas(box, downscale(full, 1280));
+  await processCanvas(box, downscale(full, 1280), full);
 }
 
 function beep(ac, freq, sec) {
@@ -361,14 +366,18 @@ function beep(ac, freq, sec) {
 const CHECKS = { front: checkFront, side: checkSide, back: checkBack };
 const ANALYZE = { front: analyzeFront, side: analyzeSide, back: analyzeBack };
 
-async function processCanvas(box, canvas) {
+// canvas：表示・計算用（長辺1280px）／ hi：高解像度の元画像（頭と肩の再測定に使う）
+async function processCanvas(box, canvas, hi = canvas) {
   const kind = box.dataset.kind;
   const next = $(".btn-next", box);
   const preview = $(".preview", box);
+  const editBtn = $(".edit-toggle", box);
   next.hidden = true;
+  editBtn.hidden = true;
+  box.classList.remove("is-editing");
   state[kind] = null;
   try {
-    setStatus(box, "体の位置を検出しています…（初回は10秒ほどかかります）");
+    setStatus(box, "体の位置を検出しています…（初回は20秒ほどかかります）");
     const landmarker = await loadModel();
     const raw = landmarker.detect(canvas).landmarks?.[0];
     preview.hidden = false;
@@ -379,7 +388,8 @@ async function processCanvas(box, canvas) {
       setStatus(box, "人物を見つけられませんでした。全身がはっきり写るように撮り直してください。", "is-error");
       return;
     }
-    const lm = raw.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height, v: p.visibility ?? 1 }));
+    let lm = raw.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height, v: p.visibility ?? 1 }));
+    lm = refineUpper(landmarker, canvas, hi, lm);
     const check = CHECKS[kind](lm, canvas.width, canvas.height);
     const data = ANALYZE[kind](lm, state.height);
     drawOverlay(view, canvas, lm, kind, data);
@@ -387,12 +397,55 @@ async function processCanvas(box, canvas) {
       setStatus(box, check.error, "is-error");
       return;
     }
-    state[kind] = { canvas, lm, data };
-    setStatus(box, check.warn || "検出できました。線が体の位置と合っていればOKです。", check.warn ? "is-warn" : "is-ok");
+    state[kind] = { canvas, lm, data, edit: false, active: null };
+    setStatus(box, check.warn || "検出できました。点が体の位置と合っていればOKです。", check.warn ? "is-warn" : "is-ok");
+    editBtn.hidden = false;
+    editBtn.textContent = "点がずれていたら、指で動かして直す";
     next.hidden = false;
   } catch (err) {
     console.error(err);
     setStatus(box, "うまく処理できませんでした。通信状況を確認して、もう一度お試しください。", "is-error");
+  }
+}
+
+// 頭〜骨盤のあたりだけを高解像度で切り出して、もう一度測る。
+// 体が大きく写るので、耳・肩・顔の位置がより細かく取れる。
+const UPPER_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+function refineUpper(landmarker, canvas, hi, lm) {
+  try {
+    const k = hi.width / canvas.width; // canvas座標 → hi座標
+    const earY = Math.min(lm[7].y, lm[8].y);
+    const shY = (lm[11].y + lm[12].y) / 2;
+    const hipY = (lm[23].y + lm[24].y) / 2;
+    const ankY = (lm[27].y + lm[28].y) / 2;
+    const unit = Math.max(10, shY - earY); // 耳〜肩の高さ
+    const xs = [0, 7, 8, 11, 12, 23, 24].map((i) => lm[i].x);
+    const top = Math.max(0, earY - unit * 1.8);
+    const bottom = Math.min(canvas.height, hipY + unit * 0.6);
+    const h = bottom - top;
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const w = Math.min(canvas.width, Math.max(Math.max(...xs) - Math.min(...xs) + unit * 3, h * 0.8));
+    const left = Math.max(0, Math.min(canvas.width - w, cx - w / 2));
+    const scale = Math.min(4, 1280 / (Math.max(w, h) * k)); // 切り出しを長辺1280pxに
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * k * scale);
+    c.height = Math.round(h * k * scale);
+    c.getContext("2d").drawImage(hi, left * k, top * k, w * k, h * k, 0, 0, c.width, c.height);
+    const raw = landmarker.detect(c).landmarks?.[0];
+    if (!raw) return lm;
+    const limit = (ankY - earY) * 0.05; // 体の高さの5%以上ずれた点は、取り違えとみなして使わない
+    const out = lm.slice();
+    for (const i of UPPER_IDS) {
+      const p = raw[i];
+      if ((p.visibility ?? 1) < 0.5) continue;
+      const q = { x: left + p.x * w, y: top + p.y * h, v: Math.max(lm[i].v, p.visibility ?? 1) };
+      if (Math.hypot(q.x - lm[i].x, q.y - lm[i].y) > limit) continue;
+      out[i] = q;
+    }
+    return out;
+  } catch (err) {
+    console.warn("refine skipped", err);
+    return lm;
   }
 }
 
@@ -420,6 +473,107 @@ function downscale(src, maxSide, w = src.width, h = src.height) {
   return c;
 }
 
+// ---------- 点の手直し ----------
+const EDIT_IDS = {
+  front: () => [7, 8, 11, 12, 23, 24, 25, 26, 27, 28],
+  back: () => [11, 12, 23, 24, 25, 26, 27, 28],
+  side: (lm) => { const s = pickSide(lm); return [s.ear, s.sh, s.hip, s.knee, s.ank]; },
+};
+const POINT_LABEL = { 7: "耳", 8: "耳", 11: "肩", 12: "肩", 23: "骨盤", 24: "骨盤", 25: "膝", 26: "膝", 27: "くるぶし", 28: "くるぶし" };
+const EDIT_HELP = "点を指で押さえて、正しい位置まで動かしてください。耳＝耳の穴のあたり、肩＝肩の骨の出っぱり、骨盤＝腰の横の骨、くるぶし＝外くるぶし。";
+const loupe = $("#loupe");
+
+function renderPreview(kind) {
+  const s = state[kind];
+  const view = $(`.capture[data-kind=${kind}] .preview canvas`);
+  drawOverlay(view, s.canvas, s.lm, kind, s.data, { edit: s.edit, active: s.active });
+}
+
+// 画面上の指の位置 → 写真上の座標（object-fit: contain の余白も考える）
+function toImage(view, e) {
+  const r = view.getBoundingClientRect();
+  const k = Math.max(view.width / r.width, view.height / r.height);
+  const ox = (r.width - view.width / k) / 2, oy = (r.height - view.height / k) / 2;
+  return { x: (e.clientX - r.left - ox) * k, y: (e.clientY - r.top - oy) * k, k };
+}
+
+function showLoupe(view, e, s, i) {
+  const SIZE = 132, ZOOM = 3.2;
+  loupe.hidden = false;
+  let top = e.clientY - SIZE - 56;
+  if (top < 8) top = e.clientY + 56;
+  const left = Math.min(window.innerWidth - SIZE - 8, Math.max(8, e.clientX - SIZE / 2));
+  Object.assign(loupe.style, { left: `${left}px`, top: `${top}px`, width: `${SIZE}px`, height: `${SIZE}px` });
+  const ctx = loupe.getContext("2d");
+  const k = toImage(view, e).k || 1; // 画面1pxが写真の何pxか
+  const src = (SIZE / ZOOM) * k; // 写真上で切り出す幅
+  const p = s.lm[i];
+  ctx.fillStyle = "#141312";
+  ctx.fillRect(0, 0, loupe.width, loupe.height);
+  ctx.drawImage(s.canvas, p.x - src / 2, p.y - src / 2, src, src, 0, 0, loupe.width, loupe.height);
+  const c = loupe.width / 2;
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(c, 0); ctx.lineTo(c, c - 12); ctx.moveTo(c, c + 12); ctx.lineTo(c, loupe.height);
+  ctx.moveTo(0, c); ctx.lineTo(c - 12, c); ctx.moveTo(c + 12, c); ctx.lineTo(loupe.width, c); ctx.stroke();
+  ctx.strokeStyle = "#B4442F"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(c, c, 7, 0, Math.PI * 2); ctx.stroke();
+}
+
+$$(".capture").forEach((box) => {
+  const kind = box.dataset.kind;
+  const view = $(".preview canvas", box);
+  const btn = $(".edit-toggle", box);
+  btn.addEventListener("click", () => {
+    const s = state[kind];
+    if (!s) return;
+    s.edit = !s.edit;
+    box.classList.toggle("is-editing", s.edit);
+    btn.textContent = s.edit ? "直し終わった" : "点がずれていたら、指で動かして直す";
+    if (s.edit) setStatus(box, EDIT_HELP);
+    else setStatus(box, "点の位置を直しました。この位置で計算します。", "is-ok");
+    renderPreview(kind);
+  });
+
+  let drag = null;
+  view.addEventListener("pointerdown", (e) => {
+    const s = state[kind];
+    if (!s?.edit) return;
+    const pt = toImage(view, e);
+    let best = null, bestD = 40 * pt.k; // 指から40px以内の点をつかむ
+    for (const i of EDIT_IDS[kind](s.lm)) {
+      const d = Math.hypot(s.lm[i].x - pt.x, s.lm[i].y - pt.y);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (best == null) return;
+    e.preventDefault();
+    view.setPointerCapture(e.pointerId);
+    drag = { i: best, dx: s.lm[best].x - pt.x, dy: s.lm[best].y - pt.y };
+    s.active = best;
+    renderPreview(kind);
+    showLoupe(view, e, s, best);
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const s = state[kind];
+    const pt = toImage(view, e);
+    const x = Math.min(view.width, Math.max(0, pt.x + drag.dx));
+    const y = Math.min(view.height, Math.max(0, pt.y + drag.dy));
+    s.lm[drag.i] = { ...s.lm[drag.i], x, y };
+    s.data = ANALYZE[kind](s.lm, state.height);
+    renderPreview(kind);
+    showLoupe(view, e, s, drag.i);
+  });
+  const end = () => {
+    if (!drag) return;
+    drag = null;
+    state[kind].active = null;
+    loupe.hidden = true;
+    renderPreview(kind);
+  };
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+});
+
 // ---------- 描画 ----------
 const ACCENT = "#3F4A3C", WARN = "#B4442F", LIGHT = "rgba(251,249,245,.9)";
 
@@ -428,13 +582,13 @@ function drawPlain(view, src) {
   view.getContext("2d").drawImage(src, 0, 0);
 }
 
-function drawOverlay(view, src, lm, kind, data) {
+function drawOverlay(view, src, lm, kind, data, opt = {}) {
   drawPlain(view, src);
   const ctx = view.getContext("2d");
   const u = Math.max(src.width, src.height) / 400; // 線の太さの基準
   const W = src.width;
-  const dot = (p, color = WARN) => {
-    ctx.beginPath(); ctx.arc(p.x, p.y, 3.2 * u, 0, Math.PI * 2);
+  const dot = (p, color = WARN, r = 3.2) => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * u, 0, Math.PI * 2);
     ctx.fillStyle = color; ctx.fill();
     ctx.lineWidth = 1.2 * u; ctx.strokeStyle = LIGHT; ctx.stroke();
   };
@@ -462,15 +616,34 @@ function drawOverlay(view, src, lm, kind, data) {
     line(lm[23], lm[24], WARN, 2.2);
     if (kind === "front") line(p.ankleMid, p.shoulderMid, WARN, 1.4);
     else line(p.hipMid, p.shoulderMid, WARN, 2.2); // 背骨のライン
-    const ids = kind === "front" ? [7, 8, 11, 12, 23, 24, 25, 26, 27, 28] : [11, 12, 23, 24, 25, 26, 27, 28];
-    ids.forEach((i) => dot(lm[i]));
-    if (kind === "back") { dot(p.shoulderMid); dot(p.hipMid); }
+    if (!opt.edit) {
+      EDIT_IDS[kind](lm).forEach((i) => dot(lm[i]));
+      if (kind === "back") { dot(p.shoulderMid); dot(p.hipMid); }
+    }
   } else {
     // 理想の重心線（くるぶしの少し前から垂直）
     line({ x: p.plumbX, y: p.ankle.y + 10 * u }, { x: p.plumbX, y: p.ear.y - 40 * u }, ACCENT, 1.6, [6, 4]);
     const chain = [p.ear, p.shoulder, p.hip, p.knee, p.ankle];
     for (let i = 0; i < chain.length - 1; i++) line(chain[i], chain[i + 1], WARN, 2.2);
-    chain.forEach((q) => dot(q));
+    if (!opt.edit) chain.forEach((q) => dot(q));
+  }
+
+  // 手直しモード：つかめる点を大きく、名前つきで出す
+  if (opt.edit) {
+    ctx.font = `500 ${Math.round(9 * u)}px "Zen Kaku Gothic New", sans-serif`;
+    ctx.textBaseline = "middle";
+    for (const i of EDIT_IDS[kind](lm)) {
+      const q = lm[i];
+      const on = opt.active === i;
+      ctx.beginPath(); ctx.arc(q.x, q.y, (on ? 9 : 7) * u, 0, Math.PI * 2);
+      ctx.fillStyle = on ? "rgba(180,68,47,.25)" : "rgba(251,249,245,.35)"; ctx.fill();
+      ctx.lineWidth = 1.6 * u; ctx.strokeStyle = WARN; ctx.stroke();
+      dot(q, WARN, 2.2);
+      const label = POINT_LABEL[i];
+      const tx = q.x + 11 * u, tw = ctx.measureText(label).width;
+      ctx.fillStyle = "rgba(20,19,18,.7)"; ctx.fillRect(tx - 3 * u, q.y - 6.5 * u, tw + 6 * u, 13 * u);
+      ctx.fillStyle = "#F4F1EC"; ctx.fillText(label, tx, q.y);
+    }
   }
 }
 
@@ -507,6 +680,8 @@ function renderResult(r) {
   $("#verdict").textContent = verdict(diff);
 
   const t = classify(r.items);
+  state.result = r;
+  state.type = t;
   $("#ptypeFig").innerHTML = typeFigure(t.id);
   $("#ptypeName").textContent = t.name;
   $("#ptypeCatch").textContent = t.catch;
@@ -559,3 +734,63 @@ function countUp(el, from, to, ms) {
   };
   requestAnimationFrame(step);
 }
+
+// ---------- 保存（お客様の携帯へ） ----------
+const sheet = $("#saveSheet");
+let saveFiles = [];
+let saveUrls = [];
+
+async function openSave() {
+  sheet.hidden = false;
+  document.body.classList.add("cam-open");
+  $("#saveStatus").hidden = false;
+  $("#saveStatus").textContent = "画像を作っています…";
+  $("#saveReady").hidden = true;
+  try {
+    const previews = Object.fromEntries(["front", "side", "back"].map((k) => [k, $(`.capture[data-kind=${k}] .preview canvas`)]));
+    const card = await buildCard({
+      gymName: CONFIG.gymName,
+      age: state.age,
+      postureAge: state.result.postureAge,
+      type: state.type,
+      items: state.result.items,
+      photos: previews,
+    });
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const blobs = [
+      [await toBlob(card), `姿勢年齢チェック_${stamp}.jpg`, "#cardImg"],
+      [await toBlob(state.front.canvas), `姿勢_正面_${stamp}.jpg`, "#rawFront"],
+      [await toBlob(state.side.canvas), `姿勢_横_${stamp}.jpg`, "#rawSide"],
+      [await toBlob(state.back.canvas), `姿勢_後ろ_${stamp}.jpg`, "#rawBack"],
+    ];
+    saveUrls.forEach((u) => URL.revokeObjectURL(u));
+    saveUrls = [];
+    saveFiles = blobs.map(([b, name, sel]) => {
+      const url = URL.createObjectURL(b);
+      saveUrls.push(url);
+      $(sel).src = url;
+      return new File([b], name, { type: "image/jpeg" });
+    });
+    // 共有メニュー（iPhoneなら「画像を保存」）が使える端末ではボタンを出す
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: saveFiles }));
+    $("#shareBtn").hidden = !canShare;
+    $("#saveStatus").hidden = true;
+    $("#saveReady").hidden = false;
+  } catch (err) {
+    console.error(err);
+    $("#saveStatus").textContent = "画像を作れませんでした。もう一度お試しください。";
+  }
+}
+
+function closeSave() {
+  sheet.hidden = true;
+  document.body.classList.remove("cam-open");
+}
+
+$("#shareBtn").addEventListener("click", async () => {
+  try {
+    await navigator.share({ files: saveFiles, title: "姿勢年齢チェックの結果" });
+  } catch (err) {
+    if (err?.name !== "AbortError") console.error(err);
+  }
+});
