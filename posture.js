@@ -56,7 +56,8 @@ export function checkSide(lm, W, H) {
 }
 
 // ---------- 正面 ----------
-export function analyzeFront(lm, heightCm) {
+// back を渡すと、肩・骨盤の左右差は正面と後ろの平均を使う
+export function analyzeFront(lm, heightCm, back = null) {
   const earMid = mid(lm[I.lEar], lm[I.rEar]);
   const shoulderMid = mid(lm[I.lSh], lm[I.rSh]);
   const hipMid = mid(lm[I.lHip], lm[I.rHip]);
@@ -66,10 +67,11 @@ export function analyzeFront(lm, heightCm) {
   // 画像の y は下向きが正。大きい方が「下がっている」
   const lowerSide = (l, r) => (lm[r].y > lm[l].y ? "右" : "左");
 
-  const shDeg = tilt(lm[I.lSh], lm[I.rSh]);
-  const shCm = Math.abs(lm[I.lSh].y - lm[I.rSh].y) * cm;
-  const hipDeg = tilt(lm[I.lHip], lm[I.rHip]);
-  const hipCm = Math.abs(lm[I.lHip].y - lm[I.rHip].y) * cm;
+  const avg = (f, b) => (b == null ? f : (f + b) / 2);
+  const shDeg = avg(tilt(lm[I.lSh], lm[I.rSh]), back?.shDeg);
+  const shCm = avg(Math.abs(lm[I.lSh].y - lm[I.rSh].y) * cm, back?.shCm);
+  const hipDeg = avg(tilt(lm[I.lHip], lm[I.rHip]), back?.hipDeg);
+  const hipCm = avg(Math.abs(lm[I.lHip].y - lm[I.rHip].y) * cm, back?.hipCm);
   const headDeg = tilt(lm[I.lEar], lm[I.rEar]);
   const headSide = lowerSide(I.lEar, I.rEar);
   const shiftCm = (shoulderMid.x - ankleMid.x) * cm;
@@ -175,6 +177,52 @@ export function analyzeSide(lm, heightCm) {
     },
   ];
   return { items, pts: { ear, shoulder, hip, knee, ankle, plumbX } };
+}
+
+// ---------- 後ろ ----------
+// 後ろ姿は耳や顔が見えないので、肩〜足首の高さ（身長のおよそ78%）で縮尺を出す
+const SHOULDER_TO_ANKLE = 0.78;
+const BACK_IDS = [I.lSh, I.rSh, I.lHip, I.rHip, I.lKnee, I.rKnee, I.lAnk, I.rAnk];
+
+export function checkBack(lm, W, H) {
+  const error = frameCheck(lm, W, H, BACK_IDS);
+  if (error) return { error };
+  const len = mid(lm[I.lAnk], lm[I.rAnk]).y - mid(lm[I.lSh], lm[I.rSh]).y;
+  if (len <= 0) return { error: "立った姿勢の写真を選んでください。" };
+  if (Math.abs(lm[I.lSh].x - lm[I.rSh].x) / len < 0.14) return { warn: "横向きの写真のようです。背中をまっすぐカメラに向けて撮ると正確に測れます。" };
+  if (len / H < 0.4) return { warn: "体が小さく写っています。もう少し近づくと精度が上がります。" };
+  return {};
+}
+
+export function analyzeBack(lm, heightCm) {
+  const shoulderMid = mid(lm[I.lSh], lm[I.rSh]);
+  const hipMid = mid(lm[I.lHip], lm[I.rHip]);
+  const ankleMid = mid(lm[I.lAnk], lm[I.rAnk]);
+  const cm = (heightCm * SHOULDER_TO_ANKLE) / (ankleMid.y - shoulderMid.y);
+
+  // 背骨の傾き：骨盤の中心→肩の中心の線が、垂直からどれだけ傾いているか
+  const dx = shoulderMid.x - hipMid.x;
+  const spineDeg = deg(Math.atan2(Math.abs(dx), hipMid.y - shoulderMid.y));
+  // 後ろから撮った写真では、画像の右＝本人の右
+  const spineSide = dx > 0 ? "右" : "左";
+
+  const items = [
+    {
+      key: "spine", view: "back", title: "背骨の左右の傾き",
+      value: spineDeg, ok: 1.5, bad: 5, max: 3,
+      text: spineDeg < 1.5 ? "背骨は骨盤の真上にまっすぐ立っています。" : `上半身が${spineSide}に約${r1(spineDeg)}°傾いています（肩の中心が約${r1(Math.abs(dx) * cm)}cmずれています）。`,
+      headline: `上半身が${spineSide}に <b>${r1(spineDeg)}</b>° 傾いています`,
+      advice: "背骨が片側に傾くと、反対側の腰や背中の筋肉が引っ張られ続けます。左右どちらかだけが張る、こるという方に多い崩れ方です。",
+    },
+  ];
+  return {
+    items,
+    pts: { shoulderMid, hipMid, ankleMid },
+    shDeg: tilt(lm[I.lSh], lm[I.rSh]),
+    shCm: Math.abs(lm[I.lSh].y - lm[I.rSh].y) * cm,
+    hipDeg: tilt(lm[I.lHip], lm[I.rHip]),
+    hipCm: Math.abs(lm[I.lHip].y - lm[I.rHip].y) * cm,
+  };
 }
 
 // ---------- 姿勢年齢 ----------
