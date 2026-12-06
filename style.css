@@ -321,9 +321,9 @@ strong { font-weight: 500; }
 }
 .potential.is-on .pot-bar i { transform: scaleX(1); }
 
-.ptype-head { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: center; margin: 8px 0 18px; }
-.ptype-fig { background: var(--white); padding: 8px 6px; }
-.type-fig { width: 100%; height: auto; display: block; }
+.ptype-head { display: grid; grid-template-columns: 104px 1fr; gap: 18px; align-items: center; margin: 8px 0 18px; }
+.ptype-fig { aspect-ratio: 2 / 3; overflow: hidden; background: var(--field); }
+.type-fig { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ptype-name { font-size: 22px; line-height: 1.5; letter-spacing: .1em; }
 .ptype-catch { font-size: 14px; line-height: 1.85; margin-top: 4px; color: var(--sub); }
 .ptype-list { background: var(--white); padding: 4px 20px; }
