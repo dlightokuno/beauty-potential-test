@@ -2,10 +2,10 @@
 import { SHORT_NAME } from "./tips.js";
 
 const C = {
-  plum: "#4C2340", plum2: "#6B3459", rose: "#EBC3CB", roseDeep: "#C77D92",
-  blush: "#F8EFF1", mirror: "#F3D9DF", white: "#FFFCFD",
-  ink: "#33202C", sub: "#6F5866", line: "#E6D3D9",
-  pan: ["#CFE3DA", "#EAC98F", "#B8434F"],
+  plum: "#D4386A", plum2: "#BF2F5C", rose: "#FFD3DE", roseDeep: "#FF8FAB",
+  blush: "#FFF6F8", mirror: "#FFE9EF", white: "#FFFFFF",
+  ink: "#4A2236", sub: "#8A5F72", line: "#F6D9E1",
+  pan: ["#CDEFE0", "#FFE3A3", "#FF7A93"],
 };
 const F = {
   latin: '"Gilda Display", "Zen Maru Gothic", serif',
@@ -81,39 +81,39 @@ export async function buildCard(d) {
 
   // ---------- ヘッダー（プラム） ----------
   const heroH = 760;
-  ctx.fillStyle = C.plum;
+  ctx.fillStyle = C.rose;
   ctx.fillRect(0, 0, W, heroH);
   let y = 104;
-  text("Beauty Potential Test", PAD, y, `400 34px ${F.latin}`, C.rose);
+  text("Beauty Potential Test", PAD, y, `400 34px ${F.latin}`, C.plum);
   const now = new Date();
   const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
-  text(date, W - PAD, y, `400 30px ${F.latin}`, C.rose, "right");
+  text(date, W - PAD, y, `400 30px ${F.latin}`, C.plum, "right");
   y += 50;
-  text("ビューティポテンシャルテスト", PAD, y, `500 26px ${F.maru}`, C.mirror);
-  text(d.gymName, W - PAD, y, `500 24px ${F.maru}`, C.mirror, "right");
+  text("ビューティポテンシャルテスト", PAD, y, `500 26px ${F.maru}`, C.ink);
+  text(d.gymName, W - PAD, y, `500 24px ${F.maru}`, C.sub, "right");
 
   y += 108;
-  text("あなたの姿勢年齢", W / 2, y, `500 38px ${F.maru}`, C.rose, "center");
+  text("あなたの姿勢年齢", W / 2, y, `500 38px ${F.maru}`, C.plum, "center");
   y += 270;
   const numFont = `400 290px ${F.latin}`;
   const unitFont = `700 52px ${F.maru}`;
   const nw = width(String(d.postureAge), numFont), uw = width("歳", unitFont);
   const nx = (W - nw - uw - 12) / 2;
-  text(String(d.postureAge), nx, y, numFont, C.white);
-  text("歳", nx + nw + 12, y, unitFont, C.rose);
+  text(String(d.postureAge), nx, y, numFont, C.plum);
+  text("歳", nx + nw + 12, y, unitFont, C.plum);
   y += 96;
   if (diff > 0) {
     const a = `実年齢 ${d.age}歳より `, b = `+${diff}`, c = " 歳";
     const fa = `500 36px ${F.maru}`, fb = `400 66px ${F.latin}`;
     const tw = width(a, fa) + width(b, fb) + width(c, fa);
     let x = (W - tw) / 2;
-    text(a, x, y, fa, C.mirror); x += width(a, fa);
-    text(b, x, y + 4, fb, "#F4B3BC"); x += width(b, fb);
-    text(c, x, y, fa, C.mirror);
+    text(a, x, y, fa, C.ink); x += width(a, fa);
+    text(b, x, y + 4, fb, "#C2305F"); x += width(b, fb);
+    text(c, x, y, fa, C.ink);
   } else if (diff < 0) {
-    text(`実年齢 ${d.age}歳より ${-diff}歳 若い姿勢です`, W / 2, y, `500 36px ${F.maru}`, C.mirror, "center");
+    text(`実年齢 ${d.age}歳より ${-diff}歳 若い姿勢です`, W / 2, y, `500 36px ${F.maru}`, C.ink, "center");
   } else {
-    text(`実年齢 ${d.age}歳と同じ`, W / 2, y, `500 36px ${F.maru}`, C.mirror, "center");
+    text(`実年齢 ${d.age}歳と同じ`, W / 2, y, `500 36px ${F.maru}`, C.ink, "center");
   }
 
   // ---------- ビューティポテンシャル ----------
@@ -178,7 +178,7 @@ export async function buildCard(d) {
     const x = PAD + cPad + (i % 3) * (panW + cGap);
     const py = y + cPad + Math.floor(i / 3) * (panH + cGap);
     rrect(ctx, x, py, panW, panH, 28); ctx.fillStyle = C.pan[it.level]; ctx.fill();
-    const fg = it.level === 2 ? C.white : C.ink;
+    const fg = C.ink;
     text(SHORT_NAME[it.key], x + 22, py + 46, `700 26px ${F.maru}`, fg);
     const m = measureOf(it);
     const vf = `400 54px ${F.latin}`;
