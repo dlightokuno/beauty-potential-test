@@ -75,8 +75,8 @@ strong { font-weight: 700; }
 .ba-item { position: relative; margin: 0; }
 .ba-photo { position: relative; aspect-ratio: 2 / 3; border-radius: 22px; overflow: hidden; background: var(--rose); }
 .ba-photo img { width: 100%; height: 100%; object-fit: cover; }
-/* 2枚とも左向きにそろえる */
-.ba-before .ba-photo img { filter: saturate(.7) brightness(.97); transform: scaleX(-1); }
+
+.ba-before .ba-photo img { filter: saturate(.75) brightness(.97); }
 .ba-after .ba-photo { box-shadow: 0 0 0 3px var(--white), 0 12px 30px -12px rgba(212,56,106,.65); }
 /* 綺麗な写真：まわりをピンクの光で包み、体のうしろをふわっと明るく */
 .ba-after .ba-photo::before,
