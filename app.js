@@ -22,6 +22,10 @@ $$("[data-gym]").forEach((el) => (el.textContent = CONFIG.gymName));
 $("#bookingBtn").href = CONFIG.bookingUrl;
 $("#bookingBtn").textContent = CONFIG.bookingLabel;
 $("#lineBtn").href = CONFIG.lineUrl;
+$("#lineBtn").hidden = CONFIG.lineUrl === CONFIG.bookingUrl;
+$(".cta-title").textContent = CONFIG.ctaTitle;
+$(".cta-lead").textContent = CONFIG.ctaLead.replaceAll("{name}", CONFIG.gymName);
+$(".save-note").textContent = CONFIG.saveNote;
 
 // ---------- 画面遷移 ----------
 function show(name) {
