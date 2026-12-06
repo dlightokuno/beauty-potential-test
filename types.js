@@ -100,7 +100,7 @@ const SHORT = { shoulder: "肩の高さ", pelvisTilt: "骨盤の高さ", headTil
 // タイプのかんたんな図（SVG文字列）
 export function typeFigure(id) {
   const t = TYPES[id];
-  const ideal = "#3F4A3C", mine = "#8E3B2F";
+  const ideal = "#3F7D6B", mine = "#B8434F";
   if (!t.shape) {
     // 左右アンバランス：正面から見た図
     return `<svg viewBox="0 0 120 220" class="type-fig" aria-hidden="true">

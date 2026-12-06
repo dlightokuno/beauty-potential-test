@@ -14,8 +14,8 @@ const r1 = (n) => Math.round(n * 10) / 10;
 const minVis = (lm, ids) => Math.min(...ids.map((i) => lm[i].v));
 
 // ---------- 写真のチェック ----------
-function frameCheck(lm, W, H, ids) {
-  if (minVis(lm, ids) < 0.3) {
+function frameCheck(lm, W, H, ids, vis = minVis(lm, ids)) {
+  if (vis < 0.3) {
     return "体の一部がうまく見えていません。頭からつま先まで全身が入るように、体のラインがわかる服で撮り直してください。";
   }
   const ys = ids.map((i) => lm[i].y);
@@ -46,7 +46,12 @@ export function checkFront(lm, W, H) {
 
 export function checkSide(lm, W, H) {
   const side = pickSide(lm);
-  const error = frameCheck(lm, W, H, [side.ear, side.sh, side.hip, side.knee, side.ank]);
+  // 真横だと左右の脚が重なり、黒いレギンスでは膝・足首の「見えている度合い」が低く出やすい。
+  // 位置は正しく取れていることが多い（ずれていても手で直せる）ので、脚はどちらかが少し見えていればよい
+  const either = (a, b) => Math.max(lm[a].v, lm[b].v);
+  const legsOk = Math.min(either(I.lKnee, I.rKnee), either(I.lAnk, I.rAnk)) >= 0.12;
+  const vis = legsOk ? minVis(lm, [side.ear, side.sh, side.hip]) : 0;
+  const error = frameCheck(lm, W, H, [side.ear, side.sh, side.hip, side.knee, side.ank], vis);
   if (error) return { error };
   const { len, shoulderRatio } = bodyRatio(lm);
   if (len <= 0) return { error: "立った姿勢の写真を選んでください。" };

@@ -3,44 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>姿勢年齢チェック</title>
-<meta name="description" content="正面・横・後ろの写真3枚で、あなたの姿勢年齢を測定します。">
+<title>ビューティポテンシャルテスト</title>
+<meta name="description" content="正面・横・後ろの写真3枚で、姿勢から見たあなたの「美しさの伸びしろ」を測ります。">
+<meta name="theme-color" content="#4C2340">
 <!-- LINE登録者向けのプレゼントなので検索結果には出さない。一般公開したくなったら "index, follow" に変える。 -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Zen+Old+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-screen="intro">
 <main class="app">
 
-  <!-- 01 はじめに -->
+  <!-- はじめに -->
   <section class="screen is-active" data-screen="intro">
-    <div class="intro-head">
-      <p class="eyebrow">Posture Age Check</p>
-      <h1 class="intro-title"><span class="v">姿勢年齢</span><span class="v">チェック</span></h1>
-      <div class="plumb" aria-hidden="true"></div>
-    </div>
-    <p class="lead">正面・横・後ろの写真を3枚撮るだけで、頭・肩・背骨・骨盤・膝の位置を測り、いまの姿勢が<strong>何歳相当か</strong>をお出しします。</p>
-    <dl class="facts">
-      <div><dt>所要時間</dt><dd>約3分</dd></div>
-      <div><dt>必要なもの</dt><dd>スマホ1台（立てかけて、タイマーでひとりでも撮れます）</dd></div>
-      <div><dt>写真の扱い</dt><dd>お使いのスマホの中だけで処理します。外部への送信は一切しません。結果はご自身のスマホに画像で保存できます。</dd></div>
-    </dl>
-    <button class="btn" data-go="profile">はじめる</button>
-    <p class="fine">提供：<span data-gym></span></p>
+    <svg class="compact" viewBox="0 0 300 300" role="img" aria-label="鏡とアイシャドウパレットのイラスト">
+      <rect x="40" y="8" width="220" height="118" rx="28" fill="#6B3459"/>
+      <rect x="56" y="22" width="188" height="90" rx="18" fill="#F3D9DF"/>
+      <line x1="156" y1="30" x2="156" y2="106" stroke="#4D8C7A" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <circle cx="161" cy="40" r="6" fill="none" stroke="#B8434F" stroke-width="2"/>
+      <path d="M160 49 L158 62 L154 80 L157 94 L156 104" fill="none" stroke="#B8434F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="158" cy="62" r="2.6" fill="#B8434F"/><circle cx="154" cy="80" r="2.6" fill="#B8434F"/><circle cx="157" cy="94" r="2.6" fill="#B8434F"/>
+      <rect x="64" y="126" width="172" height="8" fill="#3A1A31"/>
+      <rect x="40" y="134" width="220" height="156" rx="28" fill="#6B3459"/>
+      <g class="compact-pans">
+        <rect x="58" y="152" width="56" height="36" rx="11" fill="#EBC3CB"/>
+        <rect x="122" y="152" width="56" height="36" rx="11" fill="#CFE3DA"/>
+        <rect x="186" y="152" width="56" height="36" rx="11" fill="#E6CDBF"/>
+        <rect x="58" y="194" width="56" height="36" rx="11" fill="#EAC98F"/>
+        <rect x="122.8" y="194.8" width="54.4" height="34.4" rx="10.5" fill="none" stroke="#F3D9DF" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <rect x="186" y="194" width="56" height="36" rx="11" fill="#C99AAE"/>
+        <rect x="58" y="236" width="56" height="36" rx="11" fill="#D9B9A6"/>
+        <rect x="122" y="236" width="56" height="36" rx="11" fill="#B8434F"/>
+        <rect x="186" y="236" width="56" height="36" rx="11" fill="#F4DDE2"/>
+      </g>
+    </svg>
+    <h1 class="intro-title">ビューティ<br>ポテンシャル<br>テスト</h1>
+    <p class="wordmark" lang="en">Beauty Potential Test</p>
+    <p class="intro-lead">写真を3枚撮るだけ。頭・肩・背骨・骨盤・膝の位置を測って、姿勢から見た<strong>あなたの美しさの伸びしろ</strong>と、もっと綺麗になるためのケアをお伝えします。</p>
+    <ul class="intro-facts">
+      <li><b>約3分</b><span>スマホ1台で、ひとりで撮れます</span></li>
+      <li><b>送信なし</b><span>写真はスマホの中だけで処理します</span></li>
+      <li><b>保存OK</b><span>結果は画像でスマホに残せます</span></li>
+    </ul>
+    <button class="btn btn-rose" data-go="profile">テストをはじめる</button>
+    <p class="intro-gym"><span data-gym></span> LINE友だち限定</p>
   </section>
 
-  <!-- 02 プロフィール -->
+  <!-- プロフィール -->
   <section class="screen" data-screen="profile">
-    <p class="step">01 <span>/ 05</span></p>
+    <ol class="steps" aria-label="5つのステップのうち1つ目"><li class="is-now"></li><li></li><li></li><li></li><li></li></ol>
     <h2>あなたについて</h2>
-    <p class="sub">実年齢と比べて、姿勢が何歳ぶん老けて見えるかを出します。身長は「何cm出ているか」の計算に使います。</p>
+    <p class="sub">年齢は「姿勢年齢」と比べるため、身長は「何cmずれているか」の計算に使います。</p>
     <form id="profileForm" class="form" novalidate onsubmit="return false">
       <label class="field">
         <span class="label">年齢</span>
-        <span class="input-unit"><input type="number" name="age" inputmode="numeric" min="10" max="99" placeholder="40" required><span>歳</span></span>
+        <span class="input-unit"><input type="number" name="age" inputmode="numeric" min="10" max="99" placeholder="35" required><span>歳</span></span>
       </label>
       <fieldset class="field">
         <legend class="label">性別</legend>
@@ -52,23 +71,23 @@
       </fieldset>
       <label class="field">
         <span class="label">身長 <small>わかれば</small></span>
-        <span class="input-unit"><input type="number" name="height" inputmode="decimal" min="120" max="210" placeholder="160"><span>cm</span></span>
+        <span class="input-unit"><input type="number" name="height" inputmode="decimal" min="120" max="210" placeholder="158"><span>cm</span></span>
       </label>
       <p class="form-error" id="profileError" hidden></p>
       <button class="btn" type="submit">次へ</button>
     </form>
   </section>
 
-  <!-- 03 撮影の準備 -->
+  <!-- 撮影の準備 -->
   <section class="screen" data-screen="guide">
-    <p class="step">02 <span>/ 05</span></p>
+    <ol class="steps" aria-label="5つのステップのうち2つ目"><li class="is-done"></li><li class="is-now"></li><li></li><li></li><li></li></ol>
     <h2>撮影の前に</h2>
-    <p class="sub">服装と撮り方で、測定の正確さが大きく変わります。少しだけ準備をお願いします。</p>
+    <p class="sub">服装と撮り方で、測定の正確さが大きく変わります。1分だけ準備をお願いします。</p>
 
     <h3 class="h3">服装</h3>
-    <p class="body">体のラインが見える服でお願いします。ダボッとしたパーカーやロングスカートだと、肩や腰の位置がずれて測定されます。</p>
+    <p class="body">体のラインが見える服でお願いします。ゆったりしたパーカーやロングスカートだと、肩や腰の位置がずれて測定されます。</p>
     <ul class="rule-list">
-      <li data-for="female"><span class="k">女性</span><span>ヨガウェアがおすすめです。レギンス＋体にフィットしたトップス（Tシャツなら裾をインする）でもOK。</span></li>
+      <li data-for="female"><span class="k">女性</span><span>ヨガウェアがおすすめです。レギンス＋体にフィットしたトップス（Tシャツなら裾をイン）でもOK。</span></li>
       <li data-for="male"><span class="k">男性</span><span>ぴったりめのTシャツに、ハーフパンツかスパッツ。ジャージの上着は脱いでください。</span></li>
       <li><span class="k">足元</span><span>靴と靴下は脱いで、できれば裸足で。足首の位置が正確に取れます。</span></li>
       <li><span class="k">髪</span><span>長い方は上でまとめて、耳と首が見えるように。耳の位置で頭の傾きを測ります。</span></li>
@@ -77,10 +96,10 @@
     <h3 class="h3">撮り方</h3>
     <ul class="rule-list">
       <li><span class="k">置き方</span><span>スマホを棚やイスに立てかけて、おへそ〜腰くらいの高さに。上や下から撮ると姿勢がゆがんで写ります。</span></li>
-      <li><span class="k">距離</span><span>2.5〜3mほど離れて、頭からつま先まで全身を入れる。</span></li>
-      <li><span class="k">水平</span><span>カメラ画面のまん中に水平線が出ます。左右の短い線と重なって<b>緑色</b>になったら、スマホがまっすぐ立っている合図です。緑になるまで撮影ボタンは押せません。</span></li>
+      <li><span class="k">距離</span><span>2.5〜3mほど離れて、頭からつま先まで全身を入れます。</span></li>
+      <li><span class="k">水平</span><span>カメラ画面のまん中に水平線が出ます。左右の短い線と重なって<b>緑色</b>になったら、スマホがまっすぐ立っている合図。緑になるまで撮影ボタンは押せません。</span></li>
       <li><span class="k">背景</span><span>なるべく無地の壁の前で。</span></li>
-      <li><span class="k">タイマー</span><span>カメラ画面で5秒か10秒を選び、「撮影」を押すとその秒数のあとに自動で撮れます。カウントは音でもお知らせします（マナーモードだと鳴らないことがあります）。</span></li>
+      <li><span class="k">タイマー</span><span>5秒か10秒を選んで「撮影」を押すと、その秒数のあとに自動で撮れます。カウントは音でもお知らせします（マナーモードだと鳴らないことがあります）。</span></li>
     </ul>
 
     <h3 class="h3">撮る直前に、力を抜く</h3>
@@ -90,13 +109,16 @@
       <li><b>鼻から吸って、口からゆっくり吐く。</b>吐き終わったときの、ゆるんだ体のまま撮ります。</li>
       <li><b>腕はぶらんと下ろす。</b>手は太ももの横に。指先まで力を抜きます。</li>
     </ol>
-    <p class="callout">姿勢は意識しなくて大丈夫です。胸を張る、お腹をへこませる、背すじを伸ばす、はしないでください。ふだん通りの立ち方のほうが、正しい結果が出ます。</p>
+    <div class="callout">
+      <p class="callout-title">姿勢は意識しなくて大丈夫です</p>
+      <p>胸を張る、お腹をへこませる、背すじを伸ばす、はしないでください。ふだん通りの立ち方のほうが、正しい結果が出ます。</p>
+    </div>
     <button class="btn" data-go="front">正面を撮る</button>
   </section>
 
-  <!-- 04 正面 -->
+  <!-- 正面 -->
   <section class="screen" data-screen="front">
-    <p class="step">03 <span>/ 05</span></p>
+    <ol class="steps" aria-label="5つのステップのうち3つ目"><li class="is-done"></li><li class="is-done"></li><li class="is-now"></li><li></li><li></li></ol>
     <h2>正面の写真</h2>
     <div class="shoot-guide">
       <svg viewBox="0 0 120 220" class="figure" aria-hidden="true">
@@ -121,9 +143,9 @@
     </div>
   </section>
 
-  <!-- 05 横 -->
+  <!-- 横 -->
   <section class="screen" data-screen="side">
-    <p class="step">04 <span>/ 05</span></p>
+    <ol class="steps" aria-label="5つのステップのうち4つ目"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-now"></li><li></li></ol>
     <h2>真横の写真</h2>
     <div class="shoot-guide">
       <svg viewBox="0 0 120 220" class="figure" aria-hidden="true">
@@ -148,9 +170,9 @@
     </div>
   </section>
 
-  <!-- 06 後ろ -->
+  <!-- 後ろ -->
   <section class="screen" data-screen="back">
-    <p class="step">05 <span>/ 05</span></p>
+    <ol class="steps" aria-label="5つのステップのうち5つ目"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-now"></li></ol>
     <h2>後ろ姿の写真</h2>
     <div class="shoot-guide">
       <svg viewBox="0 0 120 220" class="figure" aria-hidden="true">
@@ -169,30 +191,41 @@
       <div class="preview" hidden><canvas></canvas></div>
       <p class="status" aria-live="polite"></p>
       <button class="link edit-toggle" type="button" hidden>点がずれていたら、指で動かして直す</button>
-      <button class="btn btn-next" data-action="analyze" hidden>姿勢年齢を出す</button>
+      <button class="btn btn-next" data-action="analyze" hidden>結果を見る</button>
       <button class="btn btn-cam" data-action="camera"><span class="retake-label" data-retake="カメラで撮り直す">カメラで撮る（タイマー付き）</span></button>
       <label class="link pick"><input type="file" accept="image/*" hidden><span class="retake-label" data-retake="別の写真を選ぶ">撮った写真から選ぶ</span></label>
     </div>
   </section>
 
-  <!-- 06 計算中 -->
+  <!-- 計算中 -->
   <section class="screen" data-screen="loading">
     <div class="loading">
-      <div class="plumb plumb-anim" aria-hidden="true"></div>
-      <p class="loading-text">重心線とのズレを計算しています</p>
+      <div class="load-pans" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="loading-text">9か所のバランスを測っています</p>
     </div>
   </section>
 
-  <!-- 07 結果 -->
+  <!-- 結果 -->
   <section class="screen" data-screen="result">
-    <p class="eyebrow">Result</p>
-    <h2 class="result-title">あなたの姿勢年齢</h2>
-    <p class="age"><span class="age-num" id="ageNum">--</span><span class="age-unit">歳</span></p>
-    <p class="diff" id="ageDiff"></p>
-    <p class="verdict" id="verdict"></p>
+    <div class="hero">
+      <p class="hero-label">あなたの姿勢年齢</p>
+      <p class="age"><span class="age-num" id="ageNum">--</span><span class="age-unit">歳</span></p>
+      <p class="diff" id="ageDiff"></p>
+      <p class="verdict" id="verdict"></p>
+    </div>
+
+    <div class="potential" id="potential">
+      <h2 class="sec-title">ビューティポテンシャル</h2>
+      <p class="pot-lead" id="potLead"></p>
+      <div class="pot-track" aria-hidden="true">
+        <div class="pot-end"><span class="pot-cap">いま</span><span class="pot-num" id="potNow"></span></div>
+        <div class="pot-bar"><i></i></div>
+        <div class="pot-end is-goal"><span class="pot-cap">整えると</span><span class="pot-num" id="potGoal"></span></div>
+      </div>
+    </div>
 
     <div class="ptype">
-      <p class="ptype-label">あなたの姿勢タイプ</p>
+      <h2 class="sec-title">あなたの姿勢タイプ</h2>
       <div class="ptype-head">
         <div class="ptype-fig" id="ptypeFig"></div>
         <div>
@@ -214,22 +247,27 @@
       <figure><img id="sideImg" alt="横写真の測定結果"><figcaption>横</figcaption></figure>
       <figure><img id="backImg" alt="後ろ姿の測定結果"><figcaption>後ろ</figcaption></figure>
     </div>
+    <p class="legend"><i class="lg-ideal"></i>理想のライン　<i class="lg-mine"></i>あなたのライン</p>
 
-    <p class="legend">点線＝理想のライン　赤線＝あなたのライン</p>
+    <h2 class="sec-title">9か所のバランス</h2>
+    <p class="sub sub-tight">色の濃いところほど、伸びしろが大きい場所です。タップすると詳しく見られます。</p>
+    <div class="palette" id="palette" role="tablist" aria-label="測定した9か所"></div>
+    <ul class="pal-legend" aria-hidden="true"><li><i class="lv0"></i>良好</li><li><i class="lv1"></i>やや注意</li><li><i class="lv2"></i>要注意</li></ul>
+    <div class="pan-detail" id="panDetail" role="tabpanel" aria-live="polite"></div>
 
-    <h3 class="h3">特に気になる点</h3>
-    <div id="worst"></div>
-
-    <h3 class="h3">測定結果の一覧</h3>
-    <ol class="items" id="items"></ol>
+    <h2 class="sec-title" id="tipsTitle">もっと綺麗になる3つのこと</h2>
+    <p class="sub sub-tight" id="tipsLead"></p>
+    <ol class="tips" id="tips"></ol>
+    <p class="tips-note">※無理のない範囲で。痛みが出たらすぐにやめてください。</p>
 
     <div class="save">
       <button class="btn btn-outline" data-action="save">結果を画像で保存する</button>
-      <p class="save-note">写真3枚と結果を、1枚の画像にまとめてスマホに保存できます。体験トレーニングのときに見せていただくと、より詳しくお話しできます。</p>
+      <p class="save-note">写真3枚と結果を1枚の画像にまとめて、スマホに保存できます。体験トレーニングのときに見せていただくと、より詳しくお話しできます。</p>
     </div>
 
     <div class="cta">
-      <p class="cta-lead">写真でわかるのは「どこがずれているか」までです。<br>なぜずれたのか、どう直せばいいのかは、人によってちがいます。<br><span data-gym></span>の体験トレーニングでは、トレーナーがあなたの体を直接見て、あなたに合った直し方をお伝えします。</p>
+      <h2 class="cta-title">プロと一緒なら、もっと早く</h2>
+      <p class="cta-lead">写真でわかるのは「どこがずれているか」まで。なぜずれたのか、どう整えればいいのかは人によってちがいます。<span data-gym></span>の体験トレーニングでは、トレーナーがあなたの体を直接見て、あなたに合った整え方をお伝えします。</p>
       <a class="btn" id="bookingBtn" href="#" target="_blank" rel="noopener"></a>
       <a class="link" id="lineBtn" href="#">LINEに戻る</a>
     </div>
@@ -252,7 +290,7 @@
     <div id="saveReady" hidden>
       <button class="btn" id="shareBtn" hidden>写真アプリに保存する</button>
       <p class="sheet-hint">画像を<b>長押し</b>して「写真に追加」「画像を保存」を選んでも保存できます。</p>
-      <img class="card-img" id="cardImg" alt="姿勢年齢チェックの結果">
+      <img class="card-img" id="cardImg" alt="ビューティポテンシャルテストの結果">
       <p class="sheet-sub">撮った写真（線なし）</p>
       <div class="raw-photos">
         <figure><img id="rawFront" alt="正面の写真"><figcaption>正面</figcaption></figure>

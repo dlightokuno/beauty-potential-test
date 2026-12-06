@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { classify, typeFigure } from "./types.js";
 import { buildCard, toBlob } from "./save.js";
+import { pickTips, SHORT_NAME } from "./tips.js";
 import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll, pickSide } from "./posture.js";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
@@ -21,6 +22,7 @@ $("#lineBtn").href = CONFIG.lineUrl;
 // ---------- 画面遷移 ----------
 function show(name) {
   $$(".screen").forEach((s) => s.classList.toggle("is-active", s.dataset.screen === name));
+  document.body.dataset.screen = name;
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
@@ -508,14 +510,14 @@ function showLoupe(view, e, s, i) {
   const k = toImage(view, e).k || 1; // 画面1pxが写真の何pxか
   const src = (SIZE / ZOOM) * k; // 写真上で切り出す幅
   const p = s.lm[i];
-  ctx.fillStyle = "#141312";
+  ctx.fillStyle = "#1E0F19";
   ctx.fillRect(0, 0, loupe.width, loupe.height);
   ctx.drawImage(s.canvas, p.x - src / 2, p.y - src / 2, src, src, 0, 0, loupe.width, loupe.height);
   const c = loupe.width / 2;
   ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(c, 0); ctx.lineTo(c, c - 12); ctx.moveTo(c, c + 12); ctx.lineTo(c, loupe.height);
   ctx.moveTo(0, c); ctx.lineTo(c - 12, c); ctx.moveTo(c + 12, c); ctx.lineTo(loupe.width, c); ctx.stroke();
-  ctx.strokeStyle = "#B4442F"; ctx.lineWidth = 3;
+  ctx.strokeStyle = "#B8434F"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(c, c, 7, 0, Math.PI * 2); ctx.stroke();
 }
 
@@ -575,7 +577,7 @@ $$(".capture").forEach((box) => {
 });
 
 // ---------- 描画 ----------
-const ACCENT = "#3F4A3C", WARN = "#B4442F", LIGHT = "rgba(251,249,245,.9)";
+const ACCENT = "#3F7D6B", WARN = "#B8434F", LIGHT = "rgba(255,252,253,.9)";
 
 function drawPlain(view, src) {
   view.width = src.width; view.height = src.height;
@@ -630,19 +632,19 @@ function drawOverlay(view, src, lm, kind, data, opt = {}) {
 
   // 手直しモード：つかめる点を大きく、名前つきで出す
   if (opt.edit) {
-    ctx.font = `500 ${Math.round(9 * u)}px "Zen Kaku Gothic New", sans-serif`;
+    ctx.font = `500 ${Math.round(9 * u)}px "Zen Maru Gothic", sans-serif`;
     ctx.textBaseline = "middle";
     for (const i of EDIT_IDS[kind](lm)) {
       const q = lm[i];
       const on = opt.active === i;
       ctx.beginPath(); ctx.arc(q.x, q.y, (on ? 9 : 7) * u, 0, Math.PI * 2);
-      ctx.fillStyle = on ? "rgba(180,68,47,.25)" : "rgba(251,249,245,.35)"; ctx.fill();
+      ctx.fillStyle = on ? "rgba(184,67,79,.25)" : "rgba(255,252,253,.35)"; ctx.fill();
       ctx.lineWidth = 1.6 * u; ctx.strokeStyle = WARN; ctx.stroke();
       dot(q, WARN, 2.2);
       const label = POINT_LABEL[i];
       const tx = q.x + 11 * u, tw = ctx.measureText(label).width;
-      ctx.fillStyle = "rgba(20,19,18,.7)"; ctx.fillRect(tx - 3 * u, q.y - 6.5 * u, tw + 6 * u, 13 * u);
-      ctx.fillStyle = "#F4F1EC"; ctx.fillText(label, tx, q.y);
+      ctx.fillStyle = "rgba(30,15,25,.72)"; ctx.fillRect(tx - 3 * u, q.y - 6.5 * u, tw + 6 * u, 13 * u);
+      ctx.fillStyle = "#FFFCFD"; ctx.fillText(label, tx, q.y);
     }
   }
 }
@@ -662,7 +664,6 @@ async function runAnalysis() {
   countUp($("#ageNum"), state.age, result.postureAge, 1400);
 }
 
-const VIEW_LABEL = { front: "正面", side: "横", back: "後ろ" };
 
 function renderResult(r) {
   const diff = r.postureAge - state.age;
@@ -696,32 +697,100 @@ function renderResult(r) {
     $(`#${k}Img`).src = $(`.capture[data-kind=${k}] .preview canvas`).toDataURL("image/jpeg", 0.85);
   }
 
-  const worst = r.items.filter((i) => i.level > 0).sort((a, b) => b.level - a.level || b.penalty - a.penalty).slice(0, 2);
-  $("#worst").innerHTML = worst.length
-    ? worst.map((i) => `
-      <div class="worst-item">
-        <h4>${i.title}</h4>
-        <p class="measure">${i.headline}</p>
-        <p>${i.advice}</p>
-      </div>`).join("")
-    : `<div class="worst-item"><p>大きく崩れている項目はありませんでした。今の体の使い方を、ぜひこのまま続けてください。</p></div>`;
+  renderPotential(r);
+  renderPalette(r.items);
+  renderTips(r.items);
+}
 
-  $("#items").innerHTML = r.items.map((i) => `
-    <li>
-      <div class="row">
-        <span class="name"><span class="view">${VIEW_LABEL[i.view]}</span>${i.title}</span>
-        <span class="tag lv${i.level}">${["良好", "やや注意", "要注意"][i.level]}</span>
+// ---------- ビューティポテンシャル（整えたら何歳の姿勢になるか） ----------
+function potentialOf(r) {
+  const goal = state.age - 3; // すべて「良好」になったときの姿勢年齢（posture.js の計算と同じ）
+  return { now: r.postureAge, goal: Math.min(goal, r.postureAge), gain: Math.max(0, r.postureAge - goal) };
+}
+
+function renderPotential(r) {
+  const p = potentialOf(r);
+  const box = $("#potential");
+  $("#potNow").innerHTML = `${p.now}<small>歳</small>`;
+  $("#potGoal").innerHTML = `${p.goal}<small>歳</small>`;
+  $("#potLead").innerHTML = p.gain > 0
+    ? `姿勢を整えると、姿勢年齢は <b>${p.goal}歳</b> まで若返る見込みです。あなたの伸びしろは <b>${p.gain}歳ぶん</b>。`
+    : `いまの姿勢は、すでに理想に近い状態です。この美しさを<b>キープ</b>していきましょう。`;
+  box.classList.remove("is-on");
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("is-on")));
+}
+
+// ---------- 9か所のパレット ----------
+const LEVEL_LABEL = ["良好", "やや注意", "要注意"];
+
+function measureOf(it) {
+  const m = /<b>([\d.]+)<\/b>\s*(cm|°)/.exec(it.headline || "");
+  return m ? { v: m[1], u: m[2] } : { v: "-", u: "" };
+}
+
+// 上から 頭 → 肩 → 背中 → 骨盤 → 脚 の順に並べる
+const PAN_ORDER = ["head", "headTilt", "shoulder", "trunk", "spine", "shift", "pelvis", "pelvisTilt", "knee"];
+
+function renderPalette(items) {
+  const pal = $("#palette");
+  const list = PAN_ORDER.map((k) => items.find((i) => i.key === k)).filter(Boolean);
+  const first = [...list].sort((a, b) => b.penalty - a.penalty)[0];
+  pal.classList.remove("is-filled");
+  pal.innerHTML = list.map((it) => {
+    const m = measureOf(it);
+    return `<button type="button" class="pan lv${it.level}" role="tab" data-key="${it.key}" aria-selected="false" aria-controls="panDetail">
+      <span class="pan-name">${SHORT_NAME[it.key]}</span>
+      <span class="pan-val">${m.v}${m.u === "°" ? "°" : `<small>${m.u}</small>`}</span>
+      <span class="pan-lv">${LEVEL_LABEL[it.level]}</span>
+    </button>`;
+  }).join("");
+  const select = (key) => {
+    const it = list.find((i) => i.key === key);
+    $$(".pan", pal).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.key === key)));
+    $("#panDetail").innerHTML = `
+      <h3>${it.title}<span class="tag lv${it.level}">${LEVEL_LABEL[it.level]}</span></h3>
+      <p class="measure">${it.headline}</p>
+      <p class="txt">${it.text}</p>
+      ${it.level > 0 ? `<p class="txt">${it.advice}</p>` : ""}`;
+  };
+  pal.onclick = (e) => {
+    const b = e.target.closest(".pan");
+    if (b) select(b.dataset.key);
+  };
+  if (first) select(first.key);
+  // 結果が出たら、パンに色が順番にのっていく
+  $$(".pan", pal).forEach((b, i) => (b.style.transitionDelay = `${0.4 + i * 0.09}s`));
+  requestAnimationFrame(() => requestAnimationFrame(() => pal.classList.add("is-filled")));
+}
+
+// ---------- もっと綺麗になる3つのこと ----------
+function renderTips(items) {
+  const t = pickTips(items);
+  state.tips = t;
+  $("#tipsTitle").textContent = t.keep ? "この美しさをキープする3つのこと" : "もっと綺麗になる3つのこと";
+  $("#tipsLead").textContent = t.keep
+    ? "大きな崩れはありませんでした。年齢とともに崩れやすい場所を、いまのうちから整えておきましょう。"
+    : "伸びしろの大きい順に並べました。どれも1日数分、おうちでできます。";
+  $("#tips").innerHTML = t.list.map((x) => `
+    <li class="tip">
+      <div class="tip-head">
+        ${x.title ? `<p class="tip-for">${x.title}を整えると</p>` : !t.keep ? `<p class="tip-for">これからの予防に</p>` : ""}
+        <p class="tip-benefit">${x.benefit}</p>
+        ${x.years ? `<p class="tip-years">姿勢年齢 <b>−${x.years}</b>歳の見込み</p>` : ""}
       </div>
-      <p class="text">${i.text}</p>
-      <div class="bar"><i class="lv${i.level}" style="width:${Math.max(4, Math.min(100, i.ratio * 100))}%"></i></div>
+      <div class="tip-body">
+        <p class="tip-care">${x.care}</p>
+        <ol class="tip-steps">${x.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        <dl class="tip-meta"><dt>頻度</dt><dd>${x.freq}</dd><dt>ふだん</dt><dd>${x.habit}</dd></dl>
+      </div>
     </li>`).join("");
 }
 
 function verdict(diff) {
-  if (diff <= 0) return "年齢以上に整った姿勢です。崩れやすいのはここから。いい状態を保つ体の使い方を覚えておくと安心です。";
-  if (diff <= 5) return "崩れが少しずつ出始めています。癖が固まる前のいまが、一番戻しやすいタイミングです。";
-  if (diff <= 10) return "立ち姿で年齢以上に見られやすい崩れ方です。毎日の座り方・立ち方の癖が、そのまま体に残っています。";
-  return "体が「楽な崩れ方」を覚えてしまっている状態です。ストレッチだけでは戻りにくいので、早めのリセットをおすすめします。";
+  if (diff <= 0) return "年齢よりも若々しい、整った立ち姿です。崩れやすいのはここから。いまの美しさを保つ体の使い方を覚えておくと安心です。";
+  if (diff <= 5) return "崩れが少しずつ出始めています。癖が固まる前のいまが、いちばん整えやすいタイミングです。";
+  if (diff <= 10) return "立ち姿が実年齢より上に見られやすい状態です。裏を返せば、そのぶん伸びしろが大きいということ。";
+  return "体が「楽な崩れ方」を覚えてしまっている状態です。そのぶん、整えたときの変化がいちばん大きく出るタイプです。";
 }
 
 function countUp(el, from, to, ms) {
@@ -754,11 +823,13 @@ async function openSave() {
       postureAge: state.result.postureAge,
       type: state.type,
       items: state.result.items,
+      potential: potentialOf(state.result),
+      tips: state.tips,
       photos: previews,
     });
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const blobs = [
-      [await toBlob(card), `姿勢年齢チェック_${stamp}.jpg`, "#cardImg"],
+      [await toBlob(card), `ビューティポテンシャルテスト_${stamp}.jpg`, "#cardImg"],
       [await toBlob(state.front.canvas), `姿勢_正面_${stamp}.jpg`, "#rawFront"],
       [await toBlob(state.side.canvas), `姿勢_横_${stamp}.jpg`, "#rawSide"],
       [await toBlob(state.back.canvas), `姿勢_後ろ_${stamp}.jpg`, "#rawBack"],
@@ -789,7 +860,7 @@ function closeSave() {
 
 $("#shareBtn").addEventListener("click", async () => {
   try {
-    await navigator.share({ files: saveFiles, title: "姿勢年齢チェックの結果" });
+    await navigator.share({ files: saveFiles, title: "ビューティポテンシャルテストの結果" });
   } catch (err) {
     if (err?.name !== "AbortError") console.error(err);
   }
