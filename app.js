@@ -517,7 +517,7 @@ function showLoupe(view, e, s, i) {
   ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(c, 0); ctx.lineTo(c, c - 12); ctx.moveTo(c, c + 12); ctx.lineTo(c, loupe.height);
   ctx.moveTo(0, c); ctx.lineTo(c - 12, c); ctx.moveTo(c + 12, c); ctx.lineTo(loupe.width, c); ctx.stroke();
-  ctx.strokeStyle = "#B8434F"; ctx.lineWidth = 3;
+  ctx.strokeStyle = "#A84F5A"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(c, c, 7, 0, Math.PI * 2); ctx.stroke();
 }
 
@@ -577,7 +577,7 @@ $$(".capture").forEach((box) => {
 });
 
 // ---------- 描画 ----------
-const ACCENT = "#3F7D6B", WARN = "#B8434F", LIGHT = "rgba(255,252,253,.9)";
+const ACCENT = "#4F7A68", WARN = "#A84F5A", LIGHT = "rgba(255,252,253,.9)";
 
 function drawPlain(view, src) {
   view.width = src.width; view.height = src.height;
@@ -632,7 +632,7 @@ function drawOverlay(view, src, lm, kind, data, opt = {}) {
 
   // 手直しモード：つかめる点を大きく、名前つきで出す
   if (opt.edit) {
-    ctx.font = `500 ${Math.round(9 * u)}px "Zen Maru Gothic", sans-serif`;
+    ctx.font = `500 ${Math.round(9 * u)}px "Zen Kaku Gothic New", sans-serif`;
     ctx.textBaseline = "middle";
     for (const i of EDIT_IDS[kind](lm)) {
       const q = lm[i];

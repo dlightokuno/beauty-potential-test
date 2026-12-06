@@ -2,14 +2,15 @@
 import { SHORT_NAME } from "./tips.js";
 
 const C = {
-  plum: "#D4386A", plum2: "#BF2F5C", rose: "#FFD3DE", roseDeep: "#FF8FAB",
-  blush: "#FFF6F8", mirror: "#FFE9EF", white: "#FFFFFF",
-  ink: "#4A2236", sub: "#8A5F72", line: "#F6D9E1",
-  pan: ["#CDEFE0", "#FFE3A3", "#FF7A93"],
+  rose: "#9A4F58", roseSoft: "#E3BDBB", field: "#F2E6E3", nude: "#EBDAD5",
+  ground: "#FAF6F4", white: "#FFFFFF",
+  ink: "#2B2526", sub: "#6F6365", line: "#E7DCD8",
+  pan: ["#DCE6DC", "#F1E2C4", "#EBC2C4"],
 };
 const F = {
-  latin: '"Gilda Display", "Zen Maru Gothic", serif',
-  maru: '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif',
+  latin: '"Gilda Display", "Shippori Mincho", serif',
+  min: '"Shippori Mincho", "Hiragino Mincho ProN", serif',
+  maru: '"Zen Kaku Gothic New", "Hiragino Sans", sans-serif',
 };
 const W = 1080, PAD = 72;
 const LEVEL = ["良好", "やや注意", "要注意"];
@@ -18,7 +19,7 @@ const PAN_ORDER = ["head", "headTilt", "shoulder", "trunk", "spine", "shift", "p
 
 // 画面にまだ出ていない文字のフォントも読み込んでおく（読み込まないと別の字体になる）
 async function loadFonts(text) {
-  const specs = [`400 40px ${F.latin}`, `400 40px ${F.maru}`, `500 40px ${F.maru}`, `700 40px ${F.maru}`];
+  const specs = [`400 40px ${F.latin}`, `500 40px ${F.min}`, `400 40px ${F.maru}`, `500 40px ${F.maru}`];
   await Promise.all(specs.map((s) => document.fonts.load(s, text).catch(() => {})));
 }
 
@@ -36,17 +37,6 @@ function wrap(ctx, text, maxW) {
   }
   if (cur) lines.push(cur);
   return lines;
-}
-
-function rrect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }
 
 const plain = (html) => html.replace(/<[^>]+>/g, "");
@@ -71,7 +61,7 @@ export async function buildCard(d) {
   cv.width = W;
   cv.height = 5200; // 長めに描いて、最後に切り取る
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = C.blush;
+  ctx.fillStyle = C.ground;
   ctx.fillRect(0, 0, W, cv.height);
   ctx.textBaseline = "alphabetic";
   const text = (str, x, y, font, color = C.ink, align = "left") => {
@@ -79,80 +69,80 @@ export async function buildCard(d) {
   };
   const width = (str, font) => { ctx.font = font; return ctx.measureText(str).width; };
 
-  // ---------- ヘッダー（プラム） ----------
+  // ---------- ヘッダー ----------
   const heroH = 760;
-  ctx.fillStyle = C.rose;
+  ctx.fillStyle = C.field;
   ctx.fillRect(0, 0, W, heroH);
   let y = 104;
-  text("Beauty Potential Test", PAD, y, `400 34px ${F.latin}`, C.plum);
+  text("BEAUTY POTENTIAL TEST", PAD, y, `400 28px ${F.latin}`, C.rose);
   const now = new Date();
   const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
-  text(date, W - PAD, y, `400 30px ${F.latin}`, C.plum, "right");
+  text(date, W - PAD, y, `400 28px ${F.latin}`, C.rose, "right");
   y += 50;
-  text("ビューティポテンシャルテスト", PAD, y, `500 26px ${F.maru}`, C.ink);
+  text("ビューティポテンシャルテスト", PAD, y, `500 26px ${F.min}`, C.ink);
   text(d.gymName, W - PAD, y, `500 24px ${F.maru}`, C.sub, "right");
 
   y += 108;
-  text("あなたの姿勢年齢", W / 2, y, `500 38px ${F.maru}`, C.plum, "center");
+  text("あなたの姿勢年齢", W / 2, y, `500 38px ${F.min}`, C.ink, "center");
   y += 270;
   const numFont = `400 290px ${F.latin}`;
-  const unitFont = `700 52px ${F.maru}`;
+  const unitFont = `500 48px ${F.min}`;
   const nw = width(String(d.postureAge), numFont), uw = width("歳", unitFont);
   const nx = (W - nw - uw - 12) / 2;
-  text(String(d.postureAge), nx, y, numFont, C.plum);
-  text("歳", nx + nw + 12, y, unitFont, C.plum);
+  text(String(d.postureAge), nx, y, numFont, C.ink);
+  text("歳", nx + nw + 12, y, unitFont, C.ink);
   y += 96;
   if (diff > 0) {
     const a = `実年齢 ${d.age}歳より `, b = `+${diff}`, c = " 歳";
-    const fa = `500 36px ${F.maru}`, fb = `400 66px ${F.latin}`;
+    const fa = `400 36px ${F.maru}`, fb = `400 66px ${F.latin}`;
     const tw = width(a, fa) + width(b, fb) + width(c, fa);
     let x = (W - tw) / 2;
     text(a, x, y, fa, C.ink); x += width(a, fa);
-    text(b, x, y + 4, fb, "#C2305F"); x += width(b, fb);
+    text(b, x, y + 4, fb, C.rose); x += width(b, fb);
     text(c, x, y, fa, C.ink);
   } else if (diff < 0) {
-    text(`実年齢 ${d.age}歳より ${-diff}歳 若い姿勢です`, W / 2, y, `500 36px ${F.maru}`, C.ink, "center");
+    text(`実年齢 ${d.age}歳より ${-diff}歳 若い姿勢です`, W / 2, y, `400 36px ${F.maru}`, C.ink, "center");
   } else {
-    text(`実年齢 ${d.age}歳と同じ`, W / 2, y, `500 36px ${F.maru}`, C.ink, "center");
+    text(`実年齢 ${d.age}歳と同じ`, W / 2, y, `400 36px ${F.maru}`, C.ink, "center");
   }
 
   // ---------- ビューティポテンシャル ----------
   y = heroH + 56;
   const pot = d.potential;
   const boxH = 250;
-  rrect(ctx, PAD, y, W - PAD * 2, boxH, 40); ctx.fillStyle = C.white; ctx.fill();
-  text("ビューティポテンシャル", PAD + 44, y + 70, `700 36px ${F.maru}`, C.plum);
+  ctx.fillStyle = C.white; ctx.fillRect(PAD, y, W - PAD * 2, boxH);
+  text("ビューティポテンシャル", PAD + 44, y + 70, `500 36px ${F.min}`, C.ink);
   const lead = pot.gain > 0 ? `伸びしろ ${pot.gain}歳ぶん` : "理想に近い姿勢をキープ";
-  text(lead, W - PAD - 44, y + 70, `700 30px ${F.maru}`, C.roseDeep, "right");
+  text(lead, W - PAD - 44, y + 70, `500 28px ${F.maru}`, C.rose, "right");
   const ty = y + 196;
-  text("いま", PAD + 90, ty - 92, `500 24px ${F.maru}`, C.sub, "center");
+  text("いま", PAD + 90, ty - 92, `400 24px ${F.maru}`, C.sub, "center");
   text(String(pot.now), PAD + 90, ty, `400 92px ${F.latin}`, C.sub, "center");
-  text("整えると", W - PAD - 100, ty - 92, `500 24px ${F.maru}`, C.sub, "center");
-  text(String(pot.goal), W - PAD - 100, ty, `400 92px ${F.latin}`, C.plum, "center");
+  text("整えると", W - PAD - 100, ty - 92, `400 24px ${F.maru}`, C.sub, "center");
+  text(String(pot.goal), W - PAD - 100, ty, `400 92px ${F.latin}`, C.rose, "center");
   const bx = PAD + 170, bw = W - PAD * 2 - 360;
-  rrect(ctx, bx, ty - 42, bw, 18, 9); ctx.fillStyle = C.line; ctx.fill();
-  rrect(ctx, bx, ty - 42, bw, 18, 9); ctx.fillStyle = C.roseDeep; ctx.fill();
+  ctx.fillStyle = C.rose; ctx.fillRect(bx, ty - 34, bw, 4);
+  ctx.beginPath(); ctx.arc(bx + bw, ty - 32, 9, 0, Math.PI * 2); ctx.fill();
   y += boxH;
 
   // ---------- 姿勢タイプ ----------
   y += 92;
-  text("あなたの姿勢タイプ", PAD, y, `500 28px ${F.maru}`, C.sub);
+  text("あなたの姿勢タイプ", PAD, y, `400 28px ${F.maru}`, C.sub);
   y += 74;
-  text(d.type.name, PAD, y, `700 58px ${F.maru}`, C.plum);
+  text(d.type.name, PAD, y, `500 56px ${F.min}`, C.ink);
   ctx.font = `400 31px ${F.maru}`;
   for (const ln of wrap(ctx, d.type.catch, W - PAD * 2)) { y += 54; text(ln, PAD, y, `400 31px ${F.maru}`); }
   if (d.type.note) {
-    ctx.font = `500 27px ${F.maru}`;
-    for (const ln of wrap(ctx, d.type.note, W - PAD * 2)) { y += 46; text(ln, PAD, y, `500 27px ${F.maru}`, "#8A5E17"); }
+    ctx.font = `400 27px ${F.maru}`;
+    for (const ln of wrap(ctx, d.type.note, W - PAD * 2)) { y += 46; text(ln, PAD, y, `400 27px ${F.maru}`, "#8A6420"); }
   }
 
   // ---------- 写真3枚 ----------
   y += 52;
-  const gap = 18, pw = (W - PAD * 2 - gap * 2) / 3, ph = pw * 1.5;
+  const gap = 6, pw = (W - PAD * 2 - gap * 2) / 3, ph = pw * 1.5;
   ["front", "side", "back"].forEach((k, i) => {
     const x = PAD + i * (pw + gap);
     ctx.save();
-    rrect(ctx, x, y, pw, ph, 28); ctx.fillStyle = C.white; ctx.fill(); ctx.clip();
+    ctx.beginPath(); ctx.rect(x, y, pw, ph); ctx.fillStyle = C.white; ctx.fill(); ctx.clip();
     const src = d.photos[k];
     if (src) {
       const s = Math.min(pw / src.width, ph / src.height);
@@ -160,55 +150,54 @@ export async function buildCard(d) {
       ctx.drawImage(src, x + (pw - w) / 2, y + (ph - h) / 2, w, h);
     }
     ctx.restore();
-    text(VIEW[k], x + pw / 2, y + ph + 40, `500 25px ${F.maru}`, C.sub, "center");
+    text(VIEW[k], x + pw / 2, y + ph + 40, `400 25px ${F.maru}`, C.sub, "center");
   });
   y += ph + 92;
   text("点線＝理想のライン　赤線＝あなたのライン", W / 2, y, `400 23px ${F.maru}`, C.sub, "center");
 
   // ---------- 9か所のパレット ----------
   y += 92;
-  text("9か所のバランス", PAD, y, `700 38px ${F.maru}`, C.plum);
+  text("9か所のバランス", PAD, y, `500 38px ${F.min}`, C.ink);
   y += 34;
   const list = PAN_ORDER.map((k) => d.items.find((i) => i.key === k)).filter(Boolean);
   const rows = Math.ceil(list.length / 3);
-  const cPad = 26, cGap = 16, panW = (W - PAD * 2 - cPad * 2 - cGap * 2) / 3, panH = 164;
+  const cPad = 18, cGap = 10, panW = (W - PAD * 2 - cPad * 2 - cGap * 2) / 3, panH = 164;
   const caseH = cPad * 2 + rows * panH + (rows - 1) * cGap;
-  rrect(ctx, PAD, y, W - PAD * 2, caseH, 48); ctx.fillStyle = C.plum; ctx.fill();
+  ctx.fillStyle = C.nude; ctx.fillRect(PAD, y, W - PAD * 2, caseH);
   list.forEach((it, i) => {
     const x = PAD + cPad + (i % 3) * (panW + cGap);
     const py = y + cPad + Math.floor(i / 3) * (panH + cGap);
-    rrect(ctx, x, py, panW, panH, 28); ctx.fillStyle = C.pan[it.level]; ctx.fill();
+    ctx.fillStyle = C.pan[it.level]; ctx.fillRect(x, py, panW, panH);
     const fg = C.ink;
-    text(SHORT_NAME[it.key], x + 22, py + 46, `700 26px ${F.maru}`, fg);
+    text(SHORT_NAME[it.key], x + 22, py + 46, `500 25px ${F.maru}`, fg);
     const m = measureOf(it);
     const vf = `400 54px ${F.latin}`;
     text(m.v, x + 22, py + 112, vf, fg);
     if (m.u === "°") text("°", x + 22 + width(m.v, vf) + 2, py + 112, vf, fg);
-    else text(m.u, x + 22 + width(m.v, vf) + 4, py + 112, `500 22px ${F.maru}`, fg);
-    text(LEVEL[it.level], x + 22, py + 146, `500 21px ${F.maru}`, fg);
+    else text(m.u, x + 22 + width(m.v, vf) + 4, py + 112, `400 22px ${F.maru}`, fg);
+    text(LEVEL[it.level], x + 22, py + 146, `400 21px ${F.maru}`, fg);
   });
   y += caseH;
 
   // ---------- 改善ポイント ----------
   if (tips.length) {
     y += 100;
-    text(d.tips.keep ? "この美しさをキープする3つのこと" : "もっと綺麗になる3つのこと", PAD, y, `700 38px ${F.maru}`, C.plum);
+    text(d.tips.keep ? "この美しさをキープする3つのこと" : "もっと綺麗になる3つのこと", PAD, y, `500 38px ${F.min}`, C.ink);
     y += 24;
     tips.forEach((t, i) => {
-      ctx.font = `700 31px ${F.maru}`;
-      const ben = wrap(ctx, t.benefit, W - PAD * 2 - 140);
+      ctx.font = `500 31px ${F.min}`;
+      const ben = wrap(ctx, t.benefit, W - PAD * 2 - 180);
       const h = 172 + ben.length * 48;
       y += 26;
-      rrect(ctx, PAD, y, W - PAD * 2, h, 36); ctx.fillStyle = C.white; ctx.fill();
-      ctx.beginPath(); ctx.arc(PAD + 64, y + 72, 30, 0, Math.PI * 2); ctx.fillStyle = C.rose; ctx.fill();
-      text(String(i + 1), PAD + 64, y + 88, `400 42px ${F.latin}`, C.plum, "center");
+      ctx.fillStyle = C.white; ctx.fillRect(PAD, y, W - PAD * 2, h);
+      text(`0${i + 1}`, PAD + 40, y + 92, `400 52px ${F.latin}`, C.rose);
       let ly = y + 62;
-      ben.forEach((ln) => { ly += 0; text(ln, PAD + 120, ly + 22, `700 31px ${F.maru}`, C.plum); ly += 48; });
+      ben.forEach((ln) => { ly += 0; text(ln, PAD + 140, ly + 22, `500 31px ${F.min}`, C.ink); ly += 48; });
       ly += 34;
-      text(`${t.care}`, PAD + 120, ly, `700 26px ${F.maru}`, C.ink);
+      text(`${t.care}`, PAD + 140, ly, `500 26px ${F.maru}`, C.ink);
       ly += 44;
       const meta = t.years ? `${t.freq}　｜　姿勢年齢 −${t.years}歳の見込み` : t.freq;
-      text(meta, PAD + 120, ly, `400 23px ${F.maru}`, C.sub);
+      text(meta, PAD + 140, ly, `400 23px ${F.maru}`, C.sub);
       y += h;
     });
   }
