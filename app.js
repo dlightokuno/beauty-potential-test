@@ -2,11 +2,15 @@ import { CONFIG } from "./config.js";
 import { classify, typeFigure } from "./types.js";
 import { buildCard, toBlob } from "./save.js";
 import { pickTips, SHORT_NAME } from "./tips.js";
+import { startPhraseBreaks } from "./phrase.js";
 import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll, pickSide } from "./posture.js";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task";
 const DEFAULT_HEIGHT = { female: 158, male: 171, none: 164 };
+
+// 日本語を文節の切れ目でだけ改行する（あとから書き換わる文字にも効く）
+startPhraseBreaks();
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

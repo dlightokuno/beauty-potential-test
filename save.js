@@ -1,5 +1,6 @@
 // 結果を1枚の画像（お客様の携帯に保存する用）にまとめる
 import { SHORT_NAME } from "./tips.js";
+import { phrases } from "./phrase.js";
 
 const C = {
   rose: "#9A4F58", roseSoft: "#E3BDBB", field: "#F2E6E3", nude: "#EBDAD5",
@@ -24,15 +25,18 @@ async function loadFonts(text) {
 }
 
 // 日本語の折り返し（句読点が行頭に来ないようにする）
+// 文節（意味のまとまり）単位で折り返す。1つの文節が1行に入らないときだけ文字で切る
 function wrap(ctx, text, maxW) {
   const lines = [];
   let cur = "";
-  for (const ch of text) {
-    if (ctx.measureText(cur + ch).width > maxW && cur && !"、。）」』・".includes(ch)) {
-      lines.push(cur);
-      cur = ch;
-    } else {
-      cur += ch;
+  const fits = (t) => ctx.measureText(t).width <= maxW;
+  for (const ph of phrases(text)) {
+    if (fits(cur + ph)) { cur += ph; continue; }
+    if (cur) { lines.push(cur); cur = ""; }
+    if (fits(ph)) { cur = ph; continue; }
+    for (const ch of ph) {
+      if (!fits(cur + ch) && cur && !"、。）」』・".includes(ch)) { lines.push(cur); cur = ch; }
+      else cur += ch;
     }
   }
   if (cur) lines.push(cur);

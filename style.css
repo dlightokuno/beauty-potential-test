@@ -34,6 +34,10 @@ body {
   font-size: 15px;
   line-height: 1.95;
   letter-spacing: 0.05em;
+  /* 文節の切れ目（phrase.js が入れる <wbr>）でだけ改行する。入りきらない長い語だけは途中で折る */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
   caret-color: var(--rose);
   -webkit-font-smoothing: antialiased;
 }
@@ -51,7 +55,7 @@ img, canvas { display: block; max-width: 100%; }
 .screen.is-active { display: block; animation: rise .6s var(--ease); }
 @keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
 
-h1, h2, h3 { font-family: var(--mincho); font-weight: 500; word-break: auto-phrase; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--mincho); font-weight: 500; text-wrap: balance; }
 h2 { font-size: 23px; line-height: 1.55; letter-spacing: .1em; margin-bottom: 10px; }
 .h3 { font-size: 17px; letter-spacing: .1em; margin: 44px 0 12px; }
 .sub, .body { color: var(--sub); font-size: 14px; }
@@ -118,8 +122,8 @@ strong { font-weight: 500; }
   margin-right: -.32em;
 }
 .intro-lead {
-  margin: 30px 0 30px;
-  font-size: 14.5px; line-height: 2.05; color: var(--ink);
+  margin: 30px 0 30px; text-align: center;
+  font-size: clamp(13px, 3.9vw, 14.5px); line-height: 2.1; color: var(--ink);
 }
 .intro-lead strong { background: linear-gradient(transparent 62%, var(--warn-pan) 62%); }
 .intro-facts {
@@ -127,10 +131,10 @@ strong { font-weight: 500; }
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   margin-bottom: 30px;
 }
-.intro-facts li { padding: 14px 10px 15px; text-align: center; }
+.intro-facts li { padding: 14px 4px 15px; text-align: center; }
 .intro-facts li + li { border-left: 1px solid var(--line); }
 .intro-facts b { display: block; font-family: var(--mincho); font-weight: 500; font-size: 15px; letter-spacing: .08em; }
-.intro-facts span { display: block; word-break: auto-phrase; font-size: 11px; line-height: 1.7; color: var(--sub); margin-top: 4px; letter-spacing: .02em; }
+.intro-facts span { display: block; font-size: 11px; line-height: 1.7; color: var(--sub); margin-top: 4px; letter-spacing: 0; }
 .intro-gym { margin-top: 18px; font-size: 11.5px; color: var(--sub); letter-spacing: .12em; text-align: center; }
 
 /* ---------- buttons ---------- */
@@ -328,7 +332,7 @@ strong { font-weight: 500; }
   padding: 13px 0; font-size: 14px; line-height: 1.85;
 }
 .ptype-list div + div { border-top: 1px solid var(--line); }
-.ptype-list dt { font-family: var(--mincho); font-weight: 500; color: var(--rose); font-size: 13.5px; letter-spacing: .06em; }
+.ptype-list dt { font-family: var(--mincho); font-weight: 500; color: var(--rose); font-size: 13px; letter-spacing: .02em; }
 .ptype-note { margin-top: 12px; font-size: 13px; color: var(--mild); }
 
 .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 40px; }

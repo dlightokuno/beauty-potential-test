@@ -3,7 +3,7 @@
 
 export const CONFIG = {
   // ジム名（結果画面などに表示）
-  gymName: "【ジム名】",
+  gymName: "D／LIGHT",
 
   // 予約ボタンの飛び先（予約フォーム・予約システムのURL）
   bookingUrl: "https://example.com/",
