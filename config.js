@@ -14,7 +14,7 @@ export const CONFIG = {
 
   // 「LINEに戻る」の飛び先（公式LINEのURL。@から始まるIDを入れる）
   // ボタンの飛び先と同じなら、「LINEに戻る」は出さない
-  lineUrl: "https://line.me/R/ti/p/@【LINE ID】",
+  lineUrl: "https://lin.ee/v4NK1TV", // D／LIGHT の公式LINE（LPと同じ）
 
   // 結果画面の案内の見出しと文章（{name} は上の名前に置きかわる）
   ctaTitle: "プロと一緒なら、もっと早く",
