@@ -58,7 +58,7 @@ export async function buildCard(d) {
   const allText = [d.gymName, d.type.name, d.type.catch, d.type.note,
     ...d.items.map((i) => plain(i.headline || "") + i.title), ...tips.flatMap((t) => [t.benefit, t.care, t.freq]),
     ...Object.values(SHORT_NAME),
-    "ビューティポテンシャルテストあなたの姿勢年齢実年齢より歳若い同じいま整えると伸びしろ歳ぶん姿勢タイプ9か所のバランスもっと綺麗になる3つのことこの美しさをキープする正面横後ろ良好やや注意要注意理想のラインあなたのライン頻度見込み※写真から出しただいたいの目安です。病院の診断ではありません。0123456789.+−cm°Beauty Potential Test"].join("");
+    "ビューティポテンシャルテストあなたの姿勢年齢実年齢より歳若い同じいま整えると伸びしろ歳ぶん姿勢タイプ9か所のバランスもっと綺麗になる3つのコツこの美しさをキープする正面横後ろ良好やや注意要注意理想のラインあなたのライン頻度見込み※写真から出しただいたいの目安です。病院の診断ではありません。0123456789.+−cm°Beauty Potential Test"].join("");
   await loadFonts(allText);
 
   const cv = document.createElement("canvas");
@@ -186,7 +186,7 @@ export async function buildCard(d) {
   // ---------- 改善ポイント ----------
   if (tips.length) {
     y += 100;
-    text(d.tips.keep ? "この美しさをキープする3つのこと" : "もっと綺麗になる3つのこと", PAD, y, `500 38px ${F.min}`, C.ink);
+    text(d.tips.keep ? "この美しさをキープする3つのコツ" : "もっと綺麗になる3つのコツ", PAD, y, `500 38px ${F.min}`, C.ink);
     y += 24;
     tips.forEach((t, i) => {
       ctx.font = `500 31px ${F.min}`;

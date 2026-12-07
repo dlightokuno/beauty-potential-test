@@ -771,28 +771,65 @@ function renderPalette(items) {
   requestAnimationFrame(() => requestAnimationFrame(() => pal.classList.add("is-filled")));
 }
 
-// ---------- もっと綺麗になる3つのこと ----------
+// ---------- もっと綺麗になる3つのコツ ----------
+// 一覧はカードだけ。タップすると、背景が薄くなって説明と写真が前に出る
 function renderTips(items) {
   const t = pickTips(items);
   state.tips = t;
-  $("#tipsTitle").textContent = t.keep ? "この美しさをキープする3つのこと" : "もっと綺麗になる3つのこと";
+  $("#tipsTitle").textContent = t.keep ? "この美しさをキープする3つのコツ" : "もっと綺麗になる3つのコツ";
   $("#tipsLead").textContent = t.keep
-    ? "大きな崩れはありませんでした。年齢とともに崩れやすい場所を、いまのうちから整えておきましょう。"
-    : "伸びしろの大きい順に並べました。どれも1日数分、おうちでできます。";
-  $("#tips").innerHTML = t.list.map((x) => `
+    ? "大きな崩れはありませんでした。年齢とともに崩れやすい場所を、いまのうちから整えておきましょう。タップすると、やり方を写真で見られます。"
+    : "伸びしろの大きい順に並べました。どれも1日数分、おうちでできます。タップすると、やり方を写真で見られます。";
+  $("#tips").innerHTML = t.list.map((x, i) => `
     <li class="tip">
-      <div class="tip-head">
-        ${x.title ? `<p class="tip-for">${x.title}を整えると</p>` : !t.keep ? `<p class="tip-for">これからの予防に</p>` : ""}
-        <p class="tip-benefit">${x.benefit}</p>
-        ${x.years ? `<p class="tip-years">姿勢年齢 <b>−${x.years}</b>歳の見込み</p>` : ""}
-      </div>
-      <div class="tip-body">
-        <p class="tip-care">${x.care}</p>
-        <ol class="tip-steps">${x.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-        <dl class="tip-meta"><dt>頻度</dt><dd>${x.freq}</dd><dt>ふだん</dt><dd>${x.habit}</dd></dl>
-      </div>
+      <button type="button" class="tip-open" data-i="${i}" aria-haspopup="dialog">
+        <span class="tip-head">
+          ${x.title ? `<span class="tip-for">${x.title}を整えると</span>` : !t.keep ? `<span class="tip-for">これからの予防に</span>` : ""}
+          <span class="tip-benefit">${x.benefit}</span>
+          ${x.years ? `<span class="tip-years">姿勢年齢 <b>−${x.years}</b>歳の見込み</span>` : ""}
+        </span>
+        <span class="tip-foot"><span class="tip-care">${x.care}</span><span class="tip-more">やり方を見る</span></span>
+      </button>
     </li>`).join("");
 }
+
+const tipDialog = $("#tipDialog");
+function openTip(i) {
+  const x = state.tips.list[i];
+  $("#tipDlgBody").innerHTML = `
+    <button type="button" class="tdlg-x" data-close aria-label="閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <figure class="tdlg-photo"><img src="img/tips/${x.key}.jpg?v=1" width="960" height="720" alt="${x.care}をしているところ"></figure>
+    <div class="tdlg-text">
+      <p class="tdlg-num" aria-hidden="true">0${i + 1}</p>
+      <h3 class="tdlg-care" id="tipDlgTitle">${x.care}</h3>
+      <p class="tdlg-benefit">${x.benefit}</p>
+      ${x.years ? `<p class="tip-years">姿勢年齢 <b>−${x.years}</b>歳の見込み</p>` : ""}
+      <ol class="tip-steps">${x.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+      <dl class="tip-meta"><dt>頻度</dt><dd>${x.freq}</dd><dt>ふだん</dt><dd>${x.habit}</dd></dl>
+      <button type="button" class="btn btn-outline tdlg-close" data-close>閉じる</button>
+    </div>`;
+  document.body.classList.add("dlg-open");
+  tipDialog.classList.remove("is-closing");
+  tipDialog.showModal();
+  tipDialog.scrollTop = 0;
+}
+function closeTip() {
+  if (!tipDialog.open || tipDialog.classList.contains("is-closing")) return;
+  const done = () => { tipDialog.classList.remove("is-closing"); tipDialog.close(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  tipDialog.classList.add("is-closing");
+  setTimeout(done, 220);
+}
+$("#tips").addEventListener("click", (e) => {
+  const b = e.target.closest(".tip-open");
+  if (b) openTip(Number(b.dataset.i));
+});
+// 閉じるボタン、または薄くなった背景をタップで閉じる
+tipDialog.addEventListener("click", (e) => {
+  if (e.target === tipDialog || e.target.closest("[data-close]")) closeTip();
+});
+tipDialog.addEventListener("cancel", (e) => { e.preventDefault(); closeTip(); });
+tipDialog.addEventListener("close", () => document.body.classList.remove("dlg-open"));
 
 function verdict(diff) {
   if (diff <= 0) return "年齢よりも若々しい、整った立ち姿です。崩れやすいのはここから。いまの美しさを保つ体の使い方を覚えておくと安心です。";

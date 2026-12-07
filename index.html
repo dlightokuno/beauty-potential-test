@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-screen="intro">
 <main class="app">
@@ -253,7 +253,7 @@
     <ul class="pal-legend" aria-hidden="true"><li><i class="lv0"></i>良好</li><li><i class="lv1"></i>やや注意</li><li><i class="lv2"></i>要注意</li></ul>
     <div class="pan-detail" id="panDetail" role="tabpanel" aria-live="polite"></div>
 
-    <h2 class="sec-title" id="tipsTitle">もっと綺麗になる3つのこと</h2>
+    <h2 class="sec-title" id="tipsTitle">もっと綺麗になる3つのコツ</h2>
     <p class="sub sub-tight" id="tipsLead"></p>
     <ol class="tips" id="tips"></ol>
     <p class="tips-note">※無理のない範囲で。痛みが出たらすぐにやめてください。</p>
@@ -276,6 +276,11 @@
 
 </main>
 <canvas class="loupe" id="loupe" width="264" height="264" hidden aria-hidden="true"></canvas>
+
+<!-- コツのくわしい説明（背景を薄くして前に出す） -->
+<dialog class="tip-dialog" id="tipDialog" aria-labelledby="tipDlgTitle">
+  <div class="tdlg" id="tipDlgBody"></div>
+</dialog>
 
 <!-- 保存 -->
 <div class="sheet" id="saveSheet" hidden>
@@ -324,6 +329,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
