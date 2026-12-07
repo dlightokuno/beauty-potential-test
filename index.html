@@ -97,7 +97,7 @@
       <li><span class="k">距離</span><span>2.5〜3mほど離れて、頭からつま先まで全身を入れます。</span></li>
       <li><span class="k">水平</span><span>カメラ画面のまん中に水平線が出ます。左右の短い線と重なって<b>緑色</b>になったら、スマホがまっすぐ立っている合図。緑になるまで撮影ボタンは押せません。</span></li>
       <li><span class="k">背景</span><span>なるべく無地の壁の前で。</span></li>
-      <li><span class="k">タイマー</span><span>5秒か10秒を選んで「撮影」を押すと、その秒数のあとに自動で撮れます。カウントは音でもお知らせします（マナーモードだと鳴らないことがあります）。</span></li>
+      <li><span class="k">タイマー</span><span>ひとりで撮るときは、5秒か10秒を選んで「撮影」を押すと、その秒数のあとに自動で撮れます。カウントは音でもお知らせします（マナーモードだと鳴らないことがあります）。人に撮ってもらうときは<b>0秒</b>を選ぶと、押してすぐに撮れます。</span></li>
     </ul>
 
     <h3 class="h3">撮る直前に、力を抜く</h3>
@@ -316,13 +316,14 @@
     <p id="camMsg" class="cam-msg"></p>
     <div class="cam-timer" role="group" aria-label="タイマーの秒数">
       <span>タイマー</span>
+      <button type="button" data-sec="0">0秒</button>
       <button type="button" data-sec="5">5秒</button>
       <button type="button" data-sec="10">10秒</button>
     </div>
-    <button id="camShutter" class="cam-shutter"><span class="sh-ok">撮影（<span id="camSec">5</span>秒後）</span><span class="sh-ng">スマホの傾きを直してください</span></button>
+    <button id="camShutter" class="cam-shutter"><span class="sh-ok" id="camShotLabel">撮影（5秒後）</span><span class="sh-ng">スマホの傾きを直してください</span></button>
   </div>
 </div>
 
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

@@ -131,17 +131,17 @@ $("#camFlip").addEventListener("click", () => {
 });
 shutter.addEventListener("click", shoot);
 
-// タイマーの秒数（5秒／10秒）。選んだ秒数はこの端末に覚えておく
+// タイマーの秒数（0秒＝人に撮ってもらうとき／5秒／10秒）。選んだ秒数はこの端末に覚えておく
 function loadSeconds() {
   try {
     const v = Number(localStorage.getItem("timerSeconds"));
-    if (v === 5 || v === 10) return v;
+    if ([0, 5, 10].includes(v) && localStorage.getItem("timerSeconds") !== null) return v;
   } catch {}
-  return CONFIG.timerSeconds === 10 ? 10 : 5;
+  return [0, 5, 10].includes(CONFIG.timerSeconds) ? CONFIG.timerSeconds : 5;
 }
 function setSeconds(sec) {
   cam.seconds = sec;
-  $("#camSec").textContent = sec;
+  $("#camShotLabel").textContent = sec ? `撮影（${sec}秒後）` : "撮影する";
   $$(".cam-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === sec)));
   try { localStorage.setItem("timerSeconds", String(sec)); } catch {}
 }
