@@ -7,7 +7,7 @@ export const CONFIG = {
   gymName: "D／LIGHT",
 
   // 結果画面のいちばん下のボタンの飛び先（予約フォーム・予約システムのURL）
-  bookingUrl: "https://example.com/",
+  bookingUrl: "https://book.squareup.com/appointments/jqg8slb8u0tfya/location/L7PXPNPQZ5DK2/services/FWAMEEOBMGXZHUNLBHNCTKZQ", // Square「★LINE友達限定★ビューティポテンシャル特典｜80分体験」
 
   // そのボタンの文言
   bookingLabel: "体験トレーニングを予約する",
