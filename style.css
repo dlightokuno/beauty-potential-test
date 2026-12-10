@@ -295,6 +295,8 @@ strong { font-weight: 500; }
 .diff b { font-family: var(--latin); font-weight: 400; font-size: 32px; margin: 0 3px; color: var(--rose); }
 .diff.is-older b { color: var(--warn); }
 .verdict { margin: 18px auto 0; max-width: 26em; font-size: 14px; line-height: 2; text-align: left; }
+.age-note { margin: 14px auto 0; max-width: 30em; font-size: 11.5px; line-height: 1.9; color: var(--sub); text-align: left; }
+.pot-note { margin-top: 16px; font-size: 11.5px; line-height: 1.9; color: var(--sub); }
 
 /* ---------- result: sections ---------- */
 .sec-title { font-size: 21px; margin: 52px 0 12px; }

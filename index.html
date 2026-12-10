@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body data-screen="intro">
 <main class="app">
@@ -210,6 +210,7 @@
       <p class="age"><span class="age-num" id="ageNum">--</span><span class="age-unit">歳</span></p>
       <p class="diff" id="ageDiff"></p>
       <p class="verdict" id="verdict"></p>
+      <p class="age-note">※姿勢年齢は、9か所のずれの大きさを年齢に置きかえた、このテスト独自の目安です。体の年齢や健康状態をあらわすものではありません。</p>
     </div>
 
     <div class="potential" id="potential">
@@ -220,6 +221,7 @@
         <div class="pot-bar"><i></i></div>
         <div class="pot-end is-goal"><span class="pot-cap">整えると</span><span class="pot-num" id="potGoal"></span></div>
       </div>
+      <p class="pot-note">※9か所すべてが「良好」になった場合の目安です。変わり方や、かかる期間には個人差があります。</p>
     </div>
 
     <div class="ptype">
@@ -270,7 +272,7 @@
       <a class="link" id="lineBtn" href="#">LINEに戻る</a>
     </div>
 
-    <p class="note">※この結果は、写真から出した「だいたいの目安」です。病院の診断ではありません。<br>※撮る角度や服によって、数字は少し変わります。<br>※痛みやしびれがある方は、まず病院で相談してください。</p>
+    <p class="note">※この結果は、写真から出した「だいたいの目安」です。病院の診断ではありません。<br>※コツの「姿勢年齢 −◯歳の見込み」は、その場所が整った場合の目安です。効果を約束するものではありません。<br>※撮る角度や服によって、数字は少し変わります。<br>※痛みやしびれがある方は、まず病院で相談してください。</p>
     <button class="link retry" data-action="restart">はじめからやり直す</button>
   </section>
 
@@ -329,6 +331,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=13"></script>
 </body>
 </html>

@@ -55,10 +55,10 @@ function measureOf(it) {
 export async function buildCard(d) {
   const diff = d.postureAge - d.age;
   const tips = d.tips?.list || [];
-  const allText = [d.gymName, d.appName, d.wordmark?.toUpperCase(), d.type.name, d.type.catch, d.type.note,
+  const allText = [d.gymName, d.appName, ...Object.values(d.words || {}), d.wordmark?.toUpperCase(), d.type.name, d.type.catch, d.type.note,
     ...d.items.map((i) => plain(i.headline || "") + i.title), ...tips.flatMap((t) => [t.benefit, t.care, t.freq]),
     ...Object.values(SHORT_NAME),
-    "ビューティポテンシャルテストあなたの姿勢年齢実年齢より歳若い同じいま整えると伸びしろ歳ぶん姿勢タイプ9か所のバランスもっと綺麗になる3つのコツこの美しさをキープする正面横後ろ良好やや注意要注意理想のラインあなたのライン頻度見込み※写真から出しただいたいの目安です。病院の診断ではありません。0123456789.+−cm°Beauty Potential Test"].join("");
+    "※姿勢年齢は、9か所のずれの大きさを年齢に置きかえた、このテスト独自の目安です。体の年齢や健康状態をあらわすものではありません。「整えると」の年齢や「−◯歳の見込み」は、整った場合の目安です。効果を約束するものではありません。ビューティポテンシャルテストあなたの姿勢年齢実年齢より歳若い同じいま整えると伸びしろ歳ぶん姿勢タイプ9か所のバランスもっと綺麗になる3つのコツこの美しさをキープする正面横後ろ良好やや注意要注意理想のラインあなたのライン頻度見込み※写真から出しただいたいの目安です。病院の診断ではありません。0123456789.+−cm°Beauty Potential Test"].join("");
   await loadFonts(allText);
 
   const cv = document.createElement("canvas");
@@ -115,7 +115,7 @@ export async function buildCard(d) {
   const pot = d.potential;
   const boxH = 250;
   ctx.fillStyle = C.white; ctx.fillRect(PAD, y, W - PAD * 2, boxH);
-  text("ビューティポテンシャル", PAD + 44, y + 70, `500 36px ${F.min}`, C.ink);
+  text(d.words?.potentialTitle || "ビューティポテンシャル", PAD + 44, y + 70, `500 36px ${F.min}`, C.ink);
   const lead = pot.gain > 0 ? `伸びしろ ${pot.gain}歳ぶん` : "理想に近い姿勢をキープ";
   text(lead, W - PAD - 44, y + 70, `500 28px ${F.maru}`, C.rose, "right");
   const ty = y + 196;
@@ -186,7 +186,7 @@ export async function buildCard(d) {
   // ---------- 改善ポイント ----------
   if (tips.length) {
     y += 100;
-    text(d.tips.keep ? "この美しさをキープする3つのコツ" : "もっと綺麗になる3つのコツ", PAD, y, `500 38px ${F.min}`, C.ink);
+    text(d.tips.keep ? (d.words?.tipsKeepTitle || "この美しさをキープする3つのコツ") : (d.words?.tipsTitle || "もっと綺麗になる3つのコツ"), PAD, y, `500 38px ${F.min}`, C.ink);
     y += 24;
     tips.forEach((t, i) => {
       ctx.font = `500 31px ${F.min}`;
@@ -208,8 +208,20 @@ export async function buildCard(d) {
 
   // ---------- 注意書き ----------
   y += 76;
-  text("※写真から出した、だいたいの目安です。病院の診断ではありません。", PAD, y, `400 22px ${F.maru}`, C.sub);
-  y += 76;
+  const notes = [
+    "※姿勢年齢は、9か所のずれの大きさを年齢に置きかえた、このテスト独自の目安です。体の年齢や健康状態をあらわすものではありません。",
+    "※「整えると」の年齢や「−◯歳の見込み」は、整った場合の目安です。効果を約束するものではありません。",
+    "※写真から出した、だいたいの目安です。病院の診断ではありません。",
+  ];
+  ctx.font = `400 22px ${F.maru}`;
+  notes.forEach((n, i) => {
+    wrap(ctx, n, W - PAD * 2).forEach((ln, j) => {
+      if (i || j) y += 36;
+      text(ln, PAD, y, `400 22px ${F.maru}`, C.sub);
+    });
+    y += 8;
+  });
+  y += 68;
 
   const out = document.createElement("canvas");
   out.width = W;
