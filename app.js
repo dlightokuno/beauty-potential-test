@@ -1,6 +1,6 @@
-import { CONFIG } from "./config.js?v=2";
+import { CONFIG } from "./config.js?v=3";
 import { classify, typeFigure } from "./types.js";
-import { buildCard, toBlob } from "./save.js";
+import { buildCard, toBlob } from "./save.js?v=2";
 import { pickTips, SHORT_NAME } from "./tips.js";
 import { startPhraseBreaks } from "./phrase.js";
 import { analyzeFront, analyzeSide, analyzeBack, checkFront, checkSide, checkBack, scoreAll, pickSide } from "./posture.js";
@@ -18,6 +18,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = { age: null, gender: null, height: null, front: null, side: null, back: null };
 
 // ---------- 設定の反映 ----------
+// テストの名前と最初の説明文（設定にあれば差し替える。なければ index.html のまま）
+const APP_NAME = CONFIG.appName || "ビューティポテンシャルテスト";
+const WORDMARK = CONFIG.wordmark || "Beauty Potential Test";
+document.title = APP_NAME;
+if (CONFIG.appTitleHtml) $(".intro-title").innerHTML = CONFIG.appTitleHtml;
+if (CONFIG.wordmark) $(".wordmark").textContent = CONFIG.wordmark;
+if (CONFIG.introLead) $(".intro-lead").innerHTML = CONFIG.introLead;
+if (CONFIG.description) $('meta[name="description"]').content = CONFIG.description;
+$("#cardImg").alt = `${APP_NAME}の結果`;
 $$("[data-gym]").forEach((el) => (el.textContent = CONFIG.gymName));
 $("#bookingBtn").href = CONFIG.bookingUrl;
 $("#bookingBtn").textContent = CONFIG.bookingLabel;
@@ -864,6 +873,8 @@ async function openSave() {
     const previews = Object.fromEntries(["front", "side", "back"].map((k) => [k, $(`.capture[data-kind=${k}] .preview canvas`)]));
     const card = await buildCard({
       gymName: CONFIG.gymName,
+      appName: APP_NAME,
+      wordmark: WORDMARK,
       age: state.age,
       postureAge: state.result.postureAge,
       type: state.type,
@@ -874,7 +885,7 @@ async function openSave() {
     });
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const blobs = [
-      [await toBlob(card), `ビューティポテンシャルテスト_${stamp}.jpg`, "#cardImg"],
+      [await toBlob(card), `${APP_NAME.replace(/[、？?！!／/\s]/g, "")}_${stamp}.jpg`, "#cardImg"],
       [await toBlob(state.front.canvas), `姿勢_正面_${stamp}.jpg`, "#rawFront"],
       [await toBlob(state.side.canvas), `姿勢_横_${stamp}.jpg`, "#rawSide"],
       [await toBlob(state.back.canvas), `姿勢_後ろ_${stamp}.jpg`, "#rawBack"],
@@ -905,7 +916,7 @@ function closeSave() {
 
 $("#shareBtn").addEventListener("click", async () => {
   try {
-    await navigator.share({ files: saveFiles, title: "ビューティポテンシャルテストの結果" });
+    await navigator.share({ files: saveFiles, title: `${APP_NAME}の結果` });
   } catch (err) {
     if (err?.name !== "AbortError") console.error(err);
   }

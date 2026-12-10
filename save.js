@@ -55,7 +55,7 @@ function measureOf(it) {
 export async function buildCard(d) {
   const diff = d.postureAge - d.age;
   const tips = d.tips?.list || [];
-  const allText = [d.gymName, d.type.name, d.type.catch, d.type.note,
+  const allText = [d.gymName, d.appName, d.wordmark?.toUpperCase(), d.type.name, d.type.catch, d.type.note,
     ...d.items.map((i) => plain(i.headline || "") + i.title), ...tips.flatMap((t) => [t.benefit, t.care, t.freq]),
     ...Object.values(SHORT_NAME),
     "ビューティポテンシャルテストあなたの姿勢年齢実年齢より歳若い同じいま整えると伸びしろ歳ぶん姿勢タイプ9か所のバランスもっと綺麗になる3つのコツこの美しさをキープする正面横後ろ良好やや注意要注意理想のラインあなたのライン頻度見込み※写真から出しただいたいの目安です。病院の診断ではありません。0123456789.+−cm°Beauty Potential Test"].join("");
@@ -78,12 +78,12 @@ export async function buildCard(d) {
   ctx.fillStyle = C.field;
   ctx.fillRect(0, 0, W, heroH);
   let y = 104;
-  text("BEAUTY POTENTIAL TEST", PAD, y, `400 28px ${F.latin}`, C.rose);
+  text((d.wordmark || "Beauty Potential Test").toUpperCase(), PAD, y, `400 28px ${F.latin}`, C.rose);
   const now = new Date();
   const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
   text(date, W - PAD, y, `400 28px ${F.latin}`, C.rose, "right");
   y += 50;
-  text("ビューティポテンシャルテスト", PAD, y, `500 26px ${F.min}`, C.ink);
+  text(d.appName || "ビューティポテンシャルテスト", PAD, y, `500 26px ${F.min}`, C.ink);
   text(d.gymName, W - PAD, y, `500 24px ${F.maru}`, C.sub, "right");
 
   y += 108;
