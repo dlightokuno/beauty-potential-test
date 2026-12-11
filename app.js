@@ -159,10 +159,13 @@ function loadSeconds() {
 function setSeconds(sec) {
   cam.seconds = sec;
   $("#camShotLabel").textContent = sec ? `撮影（${sec}秒後）` : "撮影する";
-  $$(".cam-timer button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === sec)));
+  $$(".cam-timer button, .timer-pick button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === sec)));
+  $$(".tp-hint").forEach((el) => (el.textContent = sec
+    ? `「撮影」を押して${sec}秒後に撮れます。ひとりで撮るときに。`
+    : "「撮影」を押すとすぐ撮れます。人に撮ってもらうときに。"));
   try { localStorage.setItem("timerSeconds", String(sec)); } catch {}
 }
-$$(".cam-timer button").forEach((b) => b.addEventListener("click", () => setSeconds(Number(b.dataset.sec))));
+$$(".cam-timer button, .timer-pick button").forEach((b) => b.addEventListener("click", () => setSeconds(Number(b.dataset.sec))));
 setSeconds(cam.seconds);
 
 // ---------- 水平器（スマホの傾きセンサー） ----------
